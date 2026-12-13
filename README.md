@@ -61,11 +61,11 @@ Live sequential progress, captured during the [classification demo](examples/cla
 
 ![Parafin terminal showing four of ten cases completed, a progress bar, the active case, and outcome counts](docs/images/terminal-progress.png)
 
-The completed run shows grouped cases, evaluator metrics, and links to the combined HTML report and evaluator-specific report:
+The completed run and local report server show grouped cases, evaluator metrics, and HTTP links to the combined HTML report and evaluator-specific report:
 
 ![Parafin terminal showing ten passing cases, binary and multiclass metrics, and generated HTML report links](docs/images/terminal-results.png)
 
-These screenshots replay the actual ANSI output of `node dist/cli.js run examples/classification.eval.ts` in a terminal emulator. The demo uses synthetic predictions and aggregate thresholds: a passing run does not mean every prediction is correct. Timings and local report paths vary by machine. Contributors can run `npm run demo:classification` from a built repository checkout to reproduce the demo.
+These screenshots replay terminal output from `node dist/cli.js run examples/classification.eval.ts`. The results image combines the run summary with output from `node dist/cli.js serve reports --port 4175`, replacing the run’s file links with the server’s HTTP links. The demo uses synthetic predictions and aggregate thresholds: a passing run does not mean every prediction is correct. Timings vary by machine. Keep the report server running while browsing the HTTP links. Contributors can run `npm run demo:classification` from a built repository checkout to reproduce the demo.
 
 ## Guides
 
