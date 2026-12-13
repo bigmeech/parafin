@@ -1,0 +1,35 @@
+import { expect, defineEvaluator, type TestContext } from "parafin";
+const measure = defineEvaluator<{ duration: number }, number>({
+  name: "duration",
+  evaluate: (input) => ({ value: input.duration }),
+});
+async function typeCheck(context: TestContext) {
+  const result = await context.evaluate(measure, { duration: 20 });
+  const duration: number = result.value;
+  expect(duration).not.toBe(0);
+  // @ts-expect-error Negation preserves the matcher interface.
+  expect(duration).not.missingMatcher();
+  // @ts-expect-error Evaluator inputs are checked.
+  await context.evaluate(measure, { duration: "twenty" });
+  // @ts-expect-error Evaluator output type is preserved.
+  const text: string = result.value;
+  void text;
+}
+void typeCheck;
+
+import { classification } from "parafin/evals/classification";
+const classifier = classification({
+  labels: ["answer", "abstain"],
+  positive: "answer",
+});
+classifier.evaluate(
+  { expected: "answer", predicted: "abstain" },
+  { signal: new AbortController().signal },
+);
+classifier.evaluate(
+  // @ts-expect-error Classification labels are inferred without a widening cast.
+  { expected: "unknown", predicted: "answer" },
+  { signal: new AbortController().signal },
+);
+// @ts-expect-error Positive label must be in the label union.
+classification({ labels: ["answer", "abstain"] as const, positive: "unknown" });

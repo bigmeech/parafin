@@ -1,0 +1,95 @@
+{
+  "name": "parafin",
+  "version": "0.1.0",
+  "description": "A TypeScript testing framework for AI evaluations",
+  "type": "module",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "bin": {
+    "parafin": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./evals": {
+      "types": "./dist/evals/index.d.ts",
+      "default": "./dist/evals/index.js"
+    },
+    "./reporters": {
+      "types": "./dist/reporters.d.ts",
+      "default": "./dist/reporters.js"
+    },
+    "./evals/classification": {
+      "types": "./dist/evals/classification.d.ts",
+      "default": "./dist/evals/classification.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "docs"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run build && npm run test:types && node --test test/*.test.mjs",
+    "demo": "npm run build && node dist/cli.js run examples/demo.eval.ts",
+    "prepack": "npm run build",
+    "test:types": "tsc --noEmit --module nodenext --target es2022 --strict test/api-types.ts examples/demo.eval.ts examples/classification.eval.ts",
+    "test:coverage": "npm run build && npm run test:types && c8 node --test test/*.test.mjs",
+    "demo:classification": "npm run build && node dist/cli.js run examples/classification.eval.ts",
+    "lint": "eslint . --max-warnings 0",
+    "lint:fix": "eslint . --fix --max-warnings 0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "npm run format:check && npm run lint && npm run test:coverage"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.0.0",
+    "c8": "^12.0.0",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
+    "typescript": "^5.7.0",
+    "typescript-eslint": "^8.75.0"
+  },
+  "c8": {
+    "all": true,
+    "include": [
+      "dist/**/*.js"
+    ],
+    "exclude": [
+      "dist/**/*.d.ts"
+    ],
+    "reporter": [
+      "text",
+      "html",
+      "lcov",
+      "json-summary"
+    ],
+    "reports-dir": "coverage",
+    "exclude-after-remap": false,
+    "check-coverage": true,
+    "lines": 100,
+    "statements": 100,
+    "functions": 100,
+    "branches": 99
+  },
+  "overrides": {
+    "test-exclude": {
+      "glob": "^15.0.3",
+      "minimatch": "^11.0.13"
+    }
+  },
+  "dependencies": {
+    "cli-spinners": "^3.4.0",
+    "log-update": "^8.0.0",
+    "picocolors": "^1.1.1"
+  }
+}
