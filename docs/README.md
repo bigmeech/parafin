@@ -17,6 +17,8 @@ An **evaluation** (often shortened to **eval**) is a check of how well something
 
 [Checking support from sources](faithfulness.md) covers the new faithfulness evaluator.
 
+[Testing search results](retrieval.md) covers the complete retrieval strategy and its report.
+
 For contributors, [Checks and releases](releases.md) explains CI and publishing.
 
 Start with one test and one rule. You can add more checks once that works.

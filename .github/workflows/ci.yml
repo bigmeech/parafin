@@ -61,9 +61,12 @@ jobs:
           import { exactMatch } from '@bigmeech/parafin/evals';
           import { classification } from '@bigmeech/parafin/evals/classification';
           import { faithfulness } from '@bigmeech/parafin/evals/faithfulness';
+          import { retrieval } from '@bigmeech/parafin/evals/retrieval';
           import { htmlReport } from '@bigmeech/parafin/reporters';
           it('installed package works', async ({ evaluate }) => {
             expect(typeof htmlReport).toBe('function');
+            const ranking = await evaluate(retrieval({ k: [1] }), { query: 'Test query', retrievedIds: ['a'], relevantIds: ['a'] });
+            expect(ranking.value.atK[0].recall).toBe(1);
             const grounding = faithfulness({ judge: async () => ({ claims: [{ text: 'A claim', verdict: 'unsupported', explanation: 'No sources', sourceIds: [] }] }) });
             expect((await evaluate(grounding, { answer: 'A claim', sources: [] })).value).toBe(0);
             expect((await evaluate(exactMatch(), { expected: 'ready', actual: 'ready' })).value).toBe(true);
@@ -73,6 +76,7 @@ jobs:
           ./node_modules/.bin/parafin run smoke.eval.mts
           test -s reports/evaluation.html
           test -s reports/evaluation.json
+          test -s reports/evaluation-evaluators/evaluator-retrieval.html
           test -s reports/evaluation-evaluators/evaluator-classification.html
       - uses: actions/upload-artifact@v7
         with:
