@@ -1,8 +1,10 @@
-# Writing simple tests
+# Writing more tests
 
 [Documentation index](README.md) · Prerequisite: [Getting started](getting-started.md)
 
-## Parameterize a deterministic function
+## Run the same test with several inputs
+
+A list of test inputs is often called a **dataset**. Each item below gives an input and the output we expect. `it.each` creates a separate test for each item.
 
 Save this complete example as `evals/normalization.eval.ts`:
 
@@ -30,7 +32,7 @@ describe("Normalize input", () => {
 
 Naming templates support `$name` for a direct property, `$#` for the zero-based index, and `%s` for the string form of the row. They do not support nested property expressions. For primitive rows, use `%s`; `$value` is not a special placeholder.
 
-## Record multiple measurements
+## Check more than one thing about an answer
 
 A case can check both literal facts and citation membership:
 
@@ -56,7 +58,7 @@ it("preserves the administrative instruction", async ({ evaluate }) => {
 });
 ```
 
-This example demonstrates evaluator composition with a fixed answer. To evaluate your application, replace the fixed answer and citations with its actual output. Literal fact inclusion is case-sensitive string matching, not semantic correctness. Citation membership only checks allowed IDs; it does not prove that a cited passage supports the answer. An empty citation array passes membership, so assert citation presence separately when required.
+This example runs two checks on a fixed answer. To evaluate your application, replace the fixed answer and citations with its actual output. The fact check searches for exact pieces of text, including letter case. It cannot tell whether different wording means the same thing. Citation membership only checks allowed IDs; it does not prove that a cited passage supports the answer. An empty citation array passes membership, so assert citation presence separately when required.
 
 ## Add a custom evaluator
 
@@ -80,9 +82,9 @@ it("keeps a short response", async ({ evaluate }) => {
 });
 ```
 
-`defineEvaluator` preserves types; it does not add validation or make a provider call. Give the evaluator a matching reporter ID and register `valueReporter("answer-length")` if you want its own summary. Unregistered evaluators still appear in raw case details. See [Reports](reports.md).
+`defineEvaluator` preserves types; it does not add validation or make a provider call. A reporter decides how to display the results. Give the evaluator a matching reporter ID and register `valueReporter("answer-length")` if you want its own summary. Unregistered evaluators still appear in raw case details. See [Reports](reports.md).
 
-## Use hooks for fixtures
+## Prepare test data with hooks
 
 ```ts
 import { describe, beforeAll, beforeEach, afterAll, it, expect } from "parafin";
@@ -106,7 +108,9 @@ describe("Counter fixture", () => {
 });
 ```
 
-For real resources, make cleanup safe after partial setup failure. A hook can be async and receives the same test-context shape as a case. Keep setup observations out of a dataset metric unless you intentionally want them counted with the case that initializes the suite.
+A **fixture** is data or a resource prepared for a test. A **hook** runs before or after tests. Here, `beforeAll` creates the counter and `beforeEach` resets it, so each test starts from the same value.
+
+For real resources, cleanup should still work if setup failed partway through. Hooks can use `await`. Checks recorded during setup may contribute to the results of the test that triggered setup, so record them only if you want them included.
 
 ## Focus and repeat
 

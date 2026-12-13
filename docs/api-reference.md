@@ -1,6 +1,8 @@
 # API reference
 
-This reference describes the current implementation. Imports use the installed package name. For runnable introductions, see [getting started](getting-started.md) and [writing tests](writing-tests.md).
+Use this page to look up exact function names and options. You do not need to read it from beginning to end. Start with [getting started](getting-started.md) if this is your first test. The [glossary](glossary.md) explains unfamiliar terms.
+
+In the signatures below, `?` means optional, `Promise` means you should `await` the result, and `I` / `V` are placeholders for the input and returned value types. `readonly` means you should not change the collection through that reference. Imports use the installed package name.
 
 ## Package entry points
 
@@ -102,21 +104,23 @@ A result has required `value` and optional `explanation: string`, `measurements:
 
 ## Built-in evaluators
 
+An evaluator is a reusable check. For search checks, **K** is the number of results to inspect and **relevant** means useful for the query. The [search example](glossary.md#a-small-search-example) explains these scores without formulas.
+
 All factories below are exported from `parafin/evals`. Inputs go to `context.evaluate(factoryResult, input)`.
 
-| Factory                                        | Input                                                                                 | Value and constraints                                                   |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `exactMatch<T>()`                              | `{ expected: T, actual: T }`                                                          | Boolean deep equality                                                   |
-| `containsFacts()`                              | `{ answer: string, facts: readonly string[] }`                                        | Fraction of literal, case-sensitive facts found; facts must be nonempty |
-| `classification({ labels, positive?, name? })` | `{ expected, predicted }`                                                             | Boolean label equality plus matrix metadata                             |
-| `precisionAtK({ k })`                          | `{ retrievedIds, relevantIds }`                                                       | Hits in first k divided by k                                            |
-| `recallAtK({ k })`                             | Same retrieval input                                                                  | Hits in first k divided by unique relevant IDs                          |
-| `reciprocalRank({ k })`                        | Same retrieval input                                                                  | Reciprocal of first relevant rank within k, otherwise zero              |
-| `ndcg({ k })`                                  | Same retrieval input                                                                  | Binary-relevance normalized discounted cumulative gain                  |
-| `schema<T>(typeGuard)`                         | `unknown`                                                                             | Boolean result of a synchronous type guard                              |
-| `citationValidity()`                           | `{ citations: readonly { sourceId: string }[], allowedSourceIds: readonly string[] }` | Every citation ID is allowed; empty citations pass                      |
-| `rubric<I>({ name, judge })`                   | `I`                                                                                   | Judge returns a finite numeric score from 0 to 1                        |
-| `pairwise<I>({ name, judge })`                 | `I`                                                                                   | Judge returns `"a"`, `"b"`, or `"tie"`                                  |
+| Factory                                        | Input                                                                                 | Value and constraints                                                       |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `exactMatch<T>()`                              | `{ expected: T, actual: T }`                                                          | True if both values match, including nested objects                         |
+| `containsFacts()`                              | `{ answer: string, facts: readonly string[] }`                                        | Fraction of literal, case-sensitive facts found; facts must be nonempty     |
+| `classification({ labels, positive?, name? })` | `{ expected, predicted }`                                                             | Boolean label equality plus matrix metadata                                 |
+| `precisionAtK({ k })`                          | `{ retrievedIds, relevantIds }`                                                       | Hits in first k divided by k                                                |
+| `recallAtK({ k })`                             | Same retrieval input                                                                  | Hits in first k divided by unique relevant IDs                              |
+| `reciprocalRank({ k })`                        | Same retrieval input                                                                  | 1 divided by the position of the first useful result within k; zero if none |
+| `ndcg({ k })`                                  | Same retrieval input                                                                  | Score rewarding useful results near the top; each result is useful or not   |
+| `schema<T>(typeGuard)`                         | `unknown`                                                                             | Boolean result of a synchronous type guard                                  |
+| `citationValidity()`                           | `{ citations: readonly { sourceId: string }[], allowedSourceIds: readonly string[] }` | Every cited source is on the allowed list; empty citations pass             |
+| `rubric<I>({ name, judge })`                   | `I`                                                                                   | Judge returns a finite numeric score from 0 to 1                            |
+| `pairwise<I>({ name, judge })`                 | `I`                                                                                   | Judge returns `"a"`, `"b"`, or `"tie"`                                      |
 
 Retrieval ID collections are readonly string arrays. `k` must be a positive safe integer, relevant IDs must be nonempty, and duplicate retrieved IDs are rejected. Relevant IDs are deduplicated. Missing retrieved positions count as misses for precision.
 
@@ -125,6 +129,8 @@ Judge callbacks receive `(input, { signal })` and return a promise of `Evaluatio
 Stable reporter IDs are `exact-match`, `contains-facts`, `classification`, `precision`, `recall`, `reciprocal-rank`, `ndcg`, `schema`, `citation-validity`, `rubric`, and `pairwise`.
 
 ## Classification and metrics
+
+Classification checks category choices. A metric is a number describing the results. Start with `samples` (how many answers were checked) and `accuracy` (the fraction that were correct). The [category tutorial](classification.md) explains the other scores with examples.
 
 `classification({ labels, positive?, name? })` returns a `ClassificationEvaluator<L>`, which extends the regular evaluator with `summarize(report): Matrix`.
 
@@ -144,6 +150,8 @@ A `Matrix` contains:
 Undefined ratios are `null`, not zero. Macro averages exclude undefined terms; weighted averages renormalize over defined terms by support. Completed observations are included even when their enclosing case fails. Error observations are excluded. See [classification](classification.md) for an example and metric definitions.
 
 ## Report data
+
+This is the saved information you can inspect after a run. A case is one test attempt; an evaluation record is one check made inside it. One test can contain several checks.
 
 `RunReport` has `version: 1`, `startedAt`, `durationMs`, `cases: CaseResult[]`, and `errors: string[]`.
 

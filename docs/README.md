@@ -1,24 +1,26 @@
-# Parafin documentation
+# Learn Parafin
 
-Parafin is a TypeScript test runner for evaluations. You write familiar `describe`, `it` and `it.each` tests, record evaluator results, assert expectations, and inspect console, JSON and HTML reports.
+Parafin helps you check whether your application gives good answers. You write TypeScript tests, run them, and get a report showing what worked and what did not.
 
-## Start here
+An **evaluation** (often shortened to **eval**) is a check of how well something works. You do not need statistics or machine-learning experience to write one. These guides assume only basic JavaScript or TypeScript knowledge.
 
-1. [Getting started](getting-started.md): install the local package and run your first evaluation.
-2. [Framework concepts](concepts.md): understand tests, observations, assertions, reports and execution order.
-3. [Writing simple tests](writing-tests.md): datasets, asynchronous work, hooks and custom evaluators.
-4. [Classification tutorial](classification.md): confusion matrices and dataset-level thresholds.
-5. [Testing an HTTP API](testing-http-apis.md): exercise a running service without mocks.
-6. [Reports and progress](reports.md): inspect results, extend reporters and serve HTML locally.
-7. [API reference](api-reference.md): exports, signatures, configuration, built-ins and CLI commands.
+## Where to start
 
-The examples target the current 0.1.0 implementation and Node **22.18 or newer**. Parafin is currently an unpublished local package; these instructions do not assume an npm registry release exists. Thresholds in tutorials are illustrative, not production acceptance criteria.
+1. [Getting started](getting-started.md): write and run your first test.
+2. [How Parafin works](concepts.md): learn the difference between recording an answer and deciding whether it passes.
+3. [Writing more tests](writing-tests.md): check a list of inputs and prepare data before a test.
+4. [Checking categories](classification.md): count correct and wrong category choices, then read a confusion matrix.
+5. [Testing an HTTP API](testing-http-apis.md): test answers from a running service.
+6. [Reports and progress](reports.md): see results in the terminal and browser.
+7. [Plain-language glossary](glossary.md): look up unfamiliar words.
+8. [API reference](api-reference.md): look up function names, options, and returned values.
 
-## What Parafin currently supports
+Start with one test and one rule. You can add more checks once that works.
 
-- Sequential execution, nested suites, parameterized cases, hooks, repeats and filtering.
-- Deterministic evaluators, single-label classification and provider-neutral judge callbacks.
-- Per-case assertions and suite-scoped aggregate assertions.
-- Live terminal progress, evaluator-owned reports and a loopback report server.
+## Before you begin
 
-It does not provide parallel workers, retries, snapshots, mocking, a watch mode, automatic judge-model calls, or a Jest-compatible matcher surface. Use the [API reference](api-reference.md) rather than assuming a familiar API exists.
+Use Node **22.18 or newer**. These docs describe Parafin 0.1.0, which is currently installed from a local checkout rather than the npm registry.
+
+The example scores and passing rules are there to explain the library. Choose your own rules based on what your application needs to do.
+
+Parafin runs tests one after another. It can check exact answers, categories, search results, and rules you supply yourself. It does not automatically connect to an AI model. See the [README](../README.md#current-limits) for current limits.

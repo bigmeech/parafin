@@ -1,6 +1,12 @@
 # Reports and progress
 
-Parafin produces console, JSON and standalone HTML reports from the same recorded run. Evaluator reporters own their summaries and specialized presentation; classification adds confusion matrices, while scalar evaluators summarize scores.
+Parafin shows the same test results in three ways:
+
+- **Console:** progress and a summary in your terminal.
+- **HTML:** a web page you can read in a browser.
+- **JSON:** saved data that another program can read.
+
+Each type of check can have its own report view. Category checks show a table of correct and wrong choices, called a confusion matrix. Number-based checks can show an average score.
 
 ## Configure output
 
@@ -20,7 +26,7 @@ export default defineConfig({
 });
 ```
 
-The console reporter enables progress by default. Interactive terminals show a spinner, progress bar, elapsed time and outcome counts. CI and noninteractive streams use append-only lines. Set `progress: false` to keep the final summary without progress updates.
+Progress is on by default when console output is selected. In a terminal, you see a spinner, progress bar, time spent and result counts. Automated build systems and saved logs use separate lines instead of redrawing the screen. Set `progress: false` to keep the final summary without progress updates.
 
 The HTML output includes searchable cases, status filters, observations and errors. Classification matrix cells filter the associated cases. JSON preserves raw cases and adds a `summaries` object keyed by reporter ID; `classification` is also retained as a top-level compatibility field.
 
@@ -53,9 +59,9 @@ The default directory is `reports` and the default port is `4173`. Port `0` requ
 
 Report contents are read on request. The page index is discovered at startup: restart the server when new report filenames are added. Running tests and serving reports are separate commands; there is no `run --serve` flag. Test runs print file links; the server prints HTTP links.
 
-## Add a reporter for a custom evaluator
+## Optional: display a custom check
 
-Give your evaluator a stable `reporter` ID and register a matching reporter. The built-in `valueReporter` handles numeric means and categorical counts:
+A reporter controls how a check appears in the report. Give your custom check a `reporter` name and register the same name in the configuration. The built-in `valueReporter` shows an average for numbers or counts for other values:
 
 ```ts
 import { defineConfig, defineEvaluator } from "parafin";
@@ -81,7 +87,7 @@ export default defineConfig({
 
 For specialized output, implement `EvaluatorReporter` with `id`, `summarize(report)`, `html(summary)`, and optionally `console(summary)` and `script`. Return JSON-serializable summaries. Custom HTML and scripts are trusted code: escape untrusted text yourself. Missing reporter registration does not remove raw evaluation records, but no specialized summary or focused page is generated for that ID.
 
-## Programmatic output
+## Optional: create reports from your own code
 
 `run()` returns data; it does not write files or start a server. Use `htmlReport`, `jsonReport`, `writeReport`, and `writeEvaluatorReports` from `parafin/reporters`. `serveReports(directory, port)` returns a URL, page paths and an asynchronous `close()` method.
 

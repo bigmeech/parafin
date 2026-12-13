@@ -1,69 +1,105 @@
-# Framework concepts
+# How Parafin works
 
 [Documentation index](README.md)
 
-## The evaluation pipeline
+Imagine an assistant that answers questions about a company handbook. You ask, “When does the office open?” You expect “09:00”. Parafin helps you check the answer and keep a record of the result.
+
+## Four things happen in a test
+
+1. **Get an answer.** Call your application, or use a fixed value while learning.
+2. **Check it.** An evaluator compares the answer with a rule or expected result.
+3. **Decide if it passes.** An assertion says what result you require.
+4. **Read the report.** See which tests passed and what each check found.
 
 ```text
-Dataset row → application output → evaluator observation → assertion
-                                      ↓
-                              retained case record
-                                      ↓
-                         aggregate assertions and reports
+Your input → Your application's answer → A check → A pass/fail rule
+                                           ↓
+                                      Saved in a report
 ```
 
-The application produces the result being tested. An evaluator measures it. An assertion applies a requirement to the measurement. A reporter presents the observations and test outcomes. These responsibilities share one runner but remain distinct.
+An **evaluator** is a reusable check, such as “does this text match?” An **assertion** is a requirement, such as “the result must be true”. A **reporter** turns the saved results into terminal output, JSON, or a web page.
 
-## Tests and suites
+## Recording a result is different from requiring a pass
 
-`describe` registers a suite. `it` registers a case. `it.each` registers one case per dataset row. Registration happens while the CLI imports test files; test functions execute later. Suite callbacks must be synchronous. Load asynchronous fixtures in `beforeAll`, not an async `describe` callback.
+Suppose a check finds 2 of the 5 facts you expected. It returns `0.4`, meaning 40%. Parafin records that score.
 
-The CLI imports discovered files in sorted path order. Cases run sequentially in registration order. Repeats for a case execute before the next case. There is no worker pool or concurrency option. If your test uses `Promise.all` itself, that work can still run concurrently; await requests individually when you need strict request order.
+That alone does not fail the test. You might require all five facts, or you might be measuring the system before choosing a passing rule. An `expect` call makes the requirement explicit:
 
-## Evaluators and observations
+```ts
+import { it, expect } from "parafin";
+import { containsFacts } from "parafin/evals";
 
-An `Evaluator<I, V>` accepts input `I` and returns `EvaluationResult<V>`. It has a display name and an optional stable reporter ID. For example, an exact-match evaluator returns a boolean, a retrieval evaluator returns a score, and classification returns correctness plus expected/predicted label metadata.
+it("includes both instructions", async ({ evaluate }) => {
+  const result = await evaluate(containsFacts(), {
+    answer: "Sign the form and email support.",
+    facts: ["Sign the form", "email support"],
+  });
+  expect(result.value).toBe(1); // Require both pieces of text: 100%.
+});
+```
 
-Call the context's `evaluate(evaluator, input)` to record results. Calling `evaluator.evaluate` directly computes a value but bypasses runner recording. A single case can record several observations.
+Call the `evaluate` supplied to the test, as above, so the result appears in the report. Calling an evaluator's own method directly does not record it.
 
-An observation with `value: false` is not an execution error. It means the measurement completed and reported a negative result. Similarly, a score of 0.4 is not automatically a failed test. The test must assert the appropriate threshold.
+## Groups and individual tests
 
-## Outcomes
+- `describe("name", ...)` groups related tests. A group is also called a **suite**.
+- `it("name", ...)` defines one test, also called a **case**.
+- `it.each(rows)` creates one test for each item in a list. That list is often called a **dataset**.
 
-| Outcome   | Meaning                                                                              |
-| --------- | ------------------------------------------------------------------------------------ |
-| `passed`  | The case completed without an assertion or execution failure.                        |
-| `failed`  | A Parafin assertion threw `AssertionError`.                                          |
-| `error`   | Execution failed, an evaluator failed, setup/teardown failed, or a timeout occurred. |
-| `skipped` | The case was excluded by skip or focus selection.                                    |
-| `todo`    | A named placeholder has no executable body.                                          |
+Parafin first reads the test files, then runs their tests. Keep `describe` callbacks synchronous: put work that needs `await` inside a test or a setup hook.
 
-An error thrown by Node's `assert` or another assertion library is not Parafin's `AssertionError` and is generally reported as an execution error. Prefer Parafin's `expect` when you want assertion failures categorized as `failed`.
+Files are read in sorted path order. Tests then run one after another in the order they were registered. With `repeat: 3`, each test runs three times before the next test starts. Repeats keep every result; they do not hide an earlier failure.
 
-Completed observations remain in the report when a later assertion fails. Evaluator errors are recorded separately and cannot be turned into success merely by catching the evaluator rejection inside a case.
+If you use `Promise.all` inside a test, those operations can still overlap. Await requests individually if they must happen in order.
 
-## Lifecycle
+## What the results mean
 
-For an active case, the runner initializes ancestor suites, runs their `beforeEach` hooks from outer to inner, executes the case, then runs `afterEach` hooks from inner to outer. A suite's `beforeAll` runs once when that suite is first used. After all cases, initialized suites are cleaned up in reverse activation order using `afterAll`.
+| Result    | Plain meaning                                                              |
+| --------- | -------------------------------------------------------------------------- |
+| `passed`  | The test finished and its pass/fail rules were satisfied.                  |
+| `failed`  | A Parafin `expect` requirement was not satisfied.                          |
+| `error`   | Something prevented normal execution, such as a failed request or timeout. |
+| `skipped` | The test was intentionally left out of this run.                           |
+| `todo`    | The test has a name but has not been written yet.                          |
 
-`afterEval` callbacks run after cases and teardown. Each receives a detached report snapshot containing its declaring suite's cases and descendant cases. They execute only for initialized suites. Their failures become run errors, rather than changing an individual case's status. Therefore, all case rows can pass while the overall run fails an aggregate threshold.
+A wrong answer and a broken connection are different problems. Keeping them separate helps you see whether to investigate answer quality or the application itself.
 
-Global run errors in an `afterEval` snapshot are not restricted to one suite. The snapshot is for assertions, not for modifying the final report.
+Use Parafin's `expect` for pass/fail rules. Errors from another assertion library may show as `error` instead of `failed`. Results already recorded remain in the report if a later check fails. Catching an evaluator error does not remove it from the report or make the test pass.
 
-## Timeouts and cancellation
+## Preparing and cleaning up
 
-`timeout` applies separately to a test callback and to each hook invocation. It is not a single budget for the entire run, and displayed case duration can include setup and teardown.
+A **hook** is a function that runs at a particular point around your tests:
 
-Every callback gets an `AbortSignal`. Pass it to `fetch`, polling waits and supported provider clients. Parafin aborts it when the callback finishes or times out. JavaScript cannot forcibly stop arbitrary work that ignores the signal. Do not start detached requests that outlive a test.
+| Hook         | When it runs                            | Example use                       |
+| ------------ | --------------------------------------- | --------------------------------- |
+| `beforeAll`  | Once before a group's first active test | Upload a test document            |
+| `beforeEach` | Before each test                        | Reset temporary data              |
+| `afterEach`  | After each test                         | Clear data created by that test   |
+| `afterAll`   | After the tests                         | Delete the uploaded test document |
+| `afterEval`  | After tests and cleanup                 | Check the overall results         |
 
-## Per-case versus aggregate requirements
+In nested groups, outer setup runs before inner setup. Cleanup runs in the opposite direction. Make cleanup safe even if setup only partly completed.
 
-Use per-case assertions for invariants: a response must have a citation, an endpoint must reject an invalid payload, or a deterministic function must return an exact result.
+## Checking the whole set of answers
 
-Use `afterEval` for dataset requirements: recall must exceed a chosen threshold or every planned sample must have an observation. Assert sample count alongside quality so errors or missing observations do not make an incomplete dataset look successful. Repeats add observations and contribute to aggregate metrics; they are independent attempts, not retries that hide an earlier failure.
+Sometimes every answer must be correct. Put an `expect` in each test for that rule.
 
-## Reporter ownership
+Sometimes you want a rule about the whole run, such as “at least 9 out of 10 category choices must be correct”. Use `afterEval` to inspect all the results in that group and its nested groups. This is called an **aggregate check**: a check across multiple answers.
 
-Each built-in evaluator identifies its reporter type. The shared runner stores that ID. The report layer uses it to select summaries and presentation. Several named rubric evaluators share the rubric reporter but retain separate named summaries.
+`afterEval` gets a copy of the report, not something you can edit to change results. It runs only for groups that were started. If its rule fails, the overall run fails even if the individual test rows show `passed`. Check that the expected number of answers was recorded as well: missing answers should not make a system look better.
 
-Classification grouping includes evaluator name, ordered labels and the explicit positive label. Give experiments distinct names when they must not be pooled. Reporters do not change test verdicts.
+See [Checking categories](classification.md) for a complete example.
+
+## How long a test can run
+
+A **timeout** is the longest Parafin will wait for a callback. The default is 30 seconds. Each test and each hook gets its own time limit; this is not a limit for the entire run.
+
+Callbacks receive a `signal`. Pass it to operations such as `fetch` so they can stop when the callback ends or times out. Work that ignores the signal may keep running. Always await work started by a test.
+
+## How reports choose what to show
+
+An evaluator can name the reporter that should display its results. Category checks use a table of correct and wrong choices. A numerical check can show an average score.
+
+Give different experiments different names so their results stay separate. Reporters display measurements; they do not choose your passing rules.
+
+Continue with [Writing more tests](writing-tests.md), or use the [API reference](api-reference.md) for exact behavior.
