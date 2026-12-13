@@ -2,6 +2,18 @@
 
 A TypeScript test runner for AI evaluations. One `describe` / `it.each` / `evaluate` interface for deterministic checks, classification, retrieval, and provider-neutral model judges. No external model calls by default. Terminal presentation uses small runtime dependencies.
 
+## Terminal preview
+
+Live sequential progress, captured during the [classification demo](examples/classification.eval.ts):
+
+![Parafin terminal showing four of ten cases completed, a progress bar, the active case, and outcome counts](docs/images/terminal-progress.png)
+
+The completed run shows grouped cases, evaluator metrics, and links to the combined HTML report and evaluator-specific report:
+
+![Parafin terminal showing ten passing cases, binary and multiclass metrics, and generated HTML report links](docs/images/terminal-results.png)
+
+These screenshots replay the actual ANSI output of `node dist/cli.js run examples/classification.eval.ts` in a terminal emulator. The demo uses synthetic predictions and aggregate thresholds: a passing run does not mean every prediction is correct. Timings and local report paths vary by machine. Run `npm run demo:classification` to try it yourself.
+
 ## Documentation
 
 Start with the [documentation index](docs/README.md) for tutorials, framework concepts, API testing, classification, reports, and the full API reference.
