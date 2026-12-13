@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ["22.18.0", "24"]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - name: Save coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-node-${{ matrix.node }}
+          path: coverage/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  package:
+    name: Verify installable package
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - name: Build package
+        run: |
+          mkdir -p "$RUNNER_TEMP/package"
+          npm pack --pack-destination "$RUNNER_TEMP/package"
+      - name: Test package in a clean project
+        run: |
+          mkdir -p "$RUNNER_TEMP/consumer"
+          cd "$RUNNER_TEMP/consumer"
+          npm init -y
+          npm install --ignore-scripts --no-audit --no-fund "$RUNNER_TEMP"/package/*.tgz
+          cat > smoke.eval.mts <<'TEST'
+          import { it, expect } from '@bigmeech/parafin';
+          import { exactMatch } from '@bigmeech/parafin/evals';
+          import { classification } from '@bigmeech/parafin/evals/classification';
+          import { htmlReport } from '@bigmeech/parafin/reporters';
+          it('installed package works', async ({ evaluate }) => {
+            expect(typeof htmlReport).toBe('function');
+            expect((await evaluate(exactMatch(), { expected: 'ready', actual: 'ready' })).value).toBe(true);
+            expect((await evaluate(classification({ labels: ['yes', 'no'] }), { expected: 'yes', predicted: 'yes' })).value).toBe(true);
+          });
+          TEST
+          ./node_modules/.bin/parafin run smoke.eval.mts
+          test -s reports/evaluation.html
+          test -s reports/evaluation.json
+          test -s reports/evaluation-evaluators/evaluator-classification.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: npm-package
+          path: ${{ runner.temp }}/package/*.tgz
+          if-no-files-found: error
+          retention-days: 14

@@ -1,0 +1,115 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the package and create a GitHub release (false runs checks only)
+        type: boolean
+        default: false
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: parafin-release
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Validate release version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - name: Require a commit on main
+        run: |
+          git merge-base --is-ancestor HEAD origin/main
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] && [ "$GITHUB_REF" != refs/heads/main ]; then
+            echo 'Manual releases must run from main.' >&2
+            exit 1
+          fi
+      - name: Match the tag to package.json
+        id: version
+        run: |
+          node --input-type=module <<'JS'
+          import { readFileSync, appendFileSync } from 'node:fs';
+          const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
+          const lock = JSON.parse(readFileSync('package-lock.json', 'utf8'));
+          if (!/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(pkg.version)) {
+            throw new Error('This pipeline publishes stable x.y.z versions only.');
+          }
+          if (pkg.name !== '@bigmeech/parafin' || pkg.version !== lock.version || pkg.version !== lock.packages[''].version) {
+            throw new Error('Package name or lockfile version does not match.');
+          }
+          const tag = `v${pkg.version}`;
+          if (process.env.GITHUB_REF_TYPE === 'tag' && process.env.GITHUB_REF_NAME !== tag) {
+            throw new Error(`Tag must be ${tag}`);
+          }
+          appendFileSync(process.env.GITHUB_OUTPUT, `version=${pkg.version}\ntag=${tag}\n`);
+          JS
+
+  checks:
+    name: Release checks
+    needs: validate
+    uses: ./.github/workflows/ci.yml
+
+  dry-run:
+    name: Preview publication
+    needs: [validate, checks]
+    if: github.event_name == 'workflow_dispatch' && !inputs.publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - uses: actions/download-artifact@v4
+        with:
+          name: npm-package
+          path: package
+      - run: npm publish ./package/*.tgz --dry-run --ignore-scripts --registry=https://npm.pkg.github.com
+
+  publish:
+    name: Publish and create release
+    needs: [validate, checks]
+    if: github.event_name == 'push' || inputs.publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: write
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          registry-url: https://npm.pkg.github.com
+          scope: "@bigmeech"
+      - uses: actions/download-artifact@v4
+        with:
+          name: npm-package
+          path: package
+      - name: Publish tested package
+        run: npm publish ./package/*.tgz --ignore-scripts --registry=https://npm.pkg.github.com
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Verify registry version
+        run: |
+          actual=$(npm view "@bigmeech/parafin@$VERSION" version --registry=https://npm.pkg.github.com)
+          test "$actual" = "$VERSION"
+        env:
+          VERSION: ${{ needs.validate.outputs.version }}
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Create GitHub release with package attached
+        run: gh release create "$TAG" ./package/*.tgz --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Parafin $TAG" --generate-notes
+        env:
+          TAG: ${{ needs.validate.outputs.tag }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

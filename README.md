@@ -1,5 +1,7 @@
 # Parafin
 
+[![CI](https://github.com/bigmeech/parafin/actions/workflows/ci.yml/badge.svg)](https://github.com/bigmeech/parafin/actions/workflows/ci.yml)
+
 Parafin helps you test AI applications using TypeScript. Give your application an input, check its answer, and see the results in your terminal or a web page.
 
 ## Your first test
@@ -162,3 +164,7 @@ npm run check           # Run formatting checks, lint, and tests with coverage
 ```
 
 The library tests do not need model credentials. The coverage check requires 100% of lines, statements, and functions, plus at least 99% of branches (alternative paths through the code). Coverage helps find untested code; it does not prove every possible input is correct or test the HTML report's browser interactions. Open `coverage/index.html` after a coverage run to inspect the results.
+
+## Releases
+
+Pull requests and pushes to `main` run CI checks on Node 22 and 24. Pushing a version tag runs the release pipeline, publishes the tested package to GitHub Packages, and creates a GitHub release. A manual dry run checks the pipeline without publishing. See [Checks and releases](docs/releases.md) for the steps.
