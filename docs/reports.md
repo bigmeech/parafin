@@ -13,7 +13,7 @@ Each type of check can have its own report view. Category checks show a table of
 Save as `parafin.config.ts`:
 
 ```ts
-import { defineConfig } from "parafin";
+import { defineConfig } from "@bigmeech/parafin";
 
 export default defineConfig({
   include: ["evals/**/*.eval.ts"],
@@ -64,8 +64,11 @@ Report contents are read on request. The page index is discovered at startup: re
 A reporter controls how a check appears in the report. Give your custom check a `reporter` name and register the same name in the configuration. The built-in `valueReporter` shows an average for numbers or counts for other values:
 
 ```ts
-import { defineConfig, defineEvaluator } from "parafin";
-import { defaultEvaluatorReporters, valueReporter } from "parafin/reporters";
+import { defineConfig, defineEvaluator } from "@bigmeech/parafin";
+import {
+  defaultEvaluatorReporters,
+  valueReporter,
+} from "@bigmeech/parafin/reporters";
 
 export const answerLength = defineEvaluator<string, number>({
   name: "Answer length",
@@ -89,7 +92,7 @@ For specialized output, implement `EvaluatorReporter` with `id`, `summarize(repo
 
 ## Optional: create reports from your own code
 
-`run()` returns data; it does not write files or start a server. Use `htmlReport`, `jsonReport`, `writeReport`, and `writeEvaluatorReports` from `parafin/reporters`. `serveReports(directory, port)` returns a URL, page paths and an asynchronous `close()` method.
+`run()` returns data; it does not write files or start a server. Use `htmlReport`, `jsonReport`, `writeReport`, and `writeEvaluatorReports` from `@bigmeech/parafin/reporters`. `serveReports(directory, port)` returns a URL, page paths and an asynchronous `close()` method.
 
 For custom progress, pass a callback as the second argument to `run`. `createProgressDisplay()` supplies `onEvent` and `stop`; call `stop` in a `finally` block to release its timer and finish terminal rendering.
 

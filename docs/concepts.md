@@ -26,8 +26,8 @@ Suppose a check finds 2 of the 5 facts you expected. It returns `0.4`, meaning 4
 That alone does not fail the test. You might require all five facts, or you might be measuring the system before choosing a passing rule. An `expect` call makes the requirement explicit:
 
 ```ts
-import { it, expect } from "parafin";
-import { containsFacts } from "parafin/evals";
+import { it, expect } from "@bigmeech/parafin";
+import { containsFacts } from "@bigmeech/parafin/evals";
 
 it("includes both instructions", async ({ evaluate }) => {
   const result = await evaluate(containsFacts(), {

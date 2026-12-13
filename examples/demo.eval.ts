@@ -1,5 +1,10 @@
-import { describe, it, expect } from "parafin";
-import { classification, recallAtK, exactMatch, rubric } from "parafin/evals";
+import { describe, it, expect } from "@bigmeech/parafin";
+import {
+  classification,
+  recallAtK,
+  exactMatch,
+  rubric,
+} from "@bigmeech/parafin/evals";
 
 const decision = classification({
   labels: ["answer", "abstain"] as const,

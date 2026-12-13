@@ -9,8 +9,8 @@ A list of test inputs is often called a **dataset**. Each item below gives an in
 Save this complete example as `evals/normalization.eval.ts`:
 
 ```ts
-import { describe, it, expect } from "parafin";
-import { exactMatch } from "parafin/evals";
+import { describe, it, expect } from "@bigmeech/parafin";
+import { exactMatch } from "@bigmeech/parafin/evals";
 
 const cases = [
   { name: "trim spaces", input: "  hello  ", expected: "hello" },
@@ -37,8 +37,8 @@ Naming templates support `$name` for a direct property, `$#` for the zero-based 
 A case can check both literal facts and citation membership:
 
 ```ts
-import { it, expect } from "parafin";
-import { containsFacts, citationValidity } from "parafin/evals";
+import { it, expect } from "@bigmeech/parafin";
+import { containsFacts, citationValidity } from "@bigmeech/parafin/evals";
 
 it("preserves the administrative instruction", async ({ evaluate }) => {
   const answer = "Use form MR-731 and store it in the teal folder.";
@@ -65,7 +65,7 @@ This example runs two checks on a fixed answer. To evaluate your application, re
 Save as `evals/length.eval.ts`:
 
 ```ts
-import { defineEvaluator, it, expect } from "parafin";
+import { defineEvaluator, it, expect } from "@bigmeech/parafin";
 
 const characterCount = defineEvaluator<string, number>({
   name: "Answer length",
@@ -87,7 +87,14 @@ it("keeps a short response", async ({ evaluate }) => {
 ## Prepare test data with hooks
 
 ```ts
-import { describe, beforeAll, beforeEach, afterAll, it, expect } from "parafin";
+import {
+  describe,
+  beforeAll,
+  beforeEach,
+  afterAll,
+  it,
+  expect,
+} from "@bigmeech/parafin";
 
 let fixture: { value: number };
 

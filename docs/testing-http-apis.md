@@ -11,8 +11,8 @@ The example assumes `POST /answer` accepts `{ question }` and returns `{ answer:
 Save as `evals/api.eval.ts`:
 
 ```ts
-import { describe, it, expect } from "parafin";
-import { containsFacts, schema } from "parafin/evals";
+import { describe, it, expect } from "@bigmeech/parafin";
+import { containsFacts, schema } from "@bigmeech/parafin/evals";
 
 interface AnswerResponse {
   answer: string;

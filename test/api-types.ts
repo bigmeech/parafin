@@ -1,4 +1,4 @@
-import { expect, defineEvaluator, type TestContext } from "parafin";
+import { expect, defineEvaluator, type TestContext } from "@bigmeech/parafin";
 const measure = defineEvaluator<{ duration: number }, number>({
   name: "duration",
   evaluate: (input) => ({ value: input.duration }),
@@ -17,7 +17,7 @@ async function typeCheck(context: TestContext) {
 }
 void typeCheck;
 
-import { classification } from "parafin/evals/classification";
+import { classification } from "@bigmeech/parafin/evals/classification";
 const classifier = classification({
   labels: ["answer", "abstain"],
   positive: "answer",

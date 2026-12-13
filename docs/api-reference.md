@@ -6,12 +6,12 @@ In the signatures below, `?` means optional, `Promise` means you should `await` 
 
 ## Package entry points
 
-| Import                         | Contents                                                                      |
-| ------------------------------ | ----------------------------------------------------------------------------- |
-| `parafin`                      | Runner, assertions, configuration, evaluator types and classification metrics |
-| `parafin/evals`                | Built-in evaluator factories                                                  |
-| `parafin/evals/classification` | Classification factory and its types                                          |
-| `parafin/reporters`            | Console, JSON, HTML, evaluator reporters, progress and report server          |
+| Import                                   | Contents                                                                      |
+| ---------------------------------------- | ----------------------------------------------------------------------------- |
+| `@bigmeech/parafin`                      | Runner, assertions, configuration, evaluator types and classification metrics |
+| `@bigmeech/parafin/evals`                | Built-in evaluator factories                                                  |
+| `@bigmeech/parafin/evals/classification` | Classification factory and its types                                          |
+| `@bigmeech/parafin/reporters`            | Console, JSON, HTML, evaluator reporters, progress and report server          |
 
 ## Suites and cases
 
@@ -86,7 +86,7 @@ Numeric matchers reject invalid numeric inputs even with `.not`. Assertion failu
 ## Evaluator contract
 
 ```ts
-import { defineEvaluator } from "parafin";
+import { defineEvaluator } from "@bigmeech/parafin";
 
 export const nonempty = defineEvaluator<string, boolean>({
   name: "Nonempty answer",
@@ -106,7 +106,7 @@ A result has required `value` and optional `explanation: string`, `measurements:
 
 An evaluator is a reusable check. For search checks, **K** is the number of results to inspect and **relevant** means useful for the query. The [search example](glossary.md#a-small-search-example) explains these scores without formulas.
 
-All factories below are exported from `parafin/evals`. Inputs go to `context.evaluate(factoryResult, input)`.
+All factories below are exported from `@bigmeech/parafin/evals`. Inputs go to `context.evaluate(factoryResult, input)`.
 
 | Factory                                        | Input                                                                                 | Value and constraints                                                       |
 | ---------------------------------------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
@@ -136,7 +136,7 @@ Classification checks category choices. A metric is a number describing the resu
 
 Labels must contain at least two unique strings that are not empty or whitespace-only. Expected and predicted values must belong to the configured labels. `positive` is optional and only valid for two labels. The default name is `classification`. Configuration is captured when the evaluator is created.
 
-`confusionMatrices(report, definitions = []): Matrix[]`, exported from `parafin`, groups observations by name, ordered labels and positive label. Optional definitions `{ name, labels, positive? }` preseed empty matrices.
+`confusionMatrices(report, definitions = []): Matrix[]`, exported from `@bigmeech/parafin`, groups observations by name, ordered labels and positive label. Optional definitions `{ name, labels, positive? }` preseed empty matrices.
 
 A `Matrix` contains:
 
@@ -169,7 +169,7 @@ Aggregate/teardown errors can fail the run without changing previously completed
 
 ## Reporter functions
 
-Import from `parafin/reporters`:
+Import from `@bigmeech/parafin/reporters`:
 
 | API                                                 | Return / behavior                                                                |
 | --------------------------------------------------- | -------------------------------------------------------------------------------- |

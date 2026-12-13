@@ -20,8 +20,8 @@ Suppose an assistant should answer when the documents contain enough information
 Save this as `evals/answerability.eval.ts`:
 
 ```ts
-import { describe, it, afterEval, expect } from "parafin";
-import { classification } from "parafin/evals/classification";
+import { describe, it, afterEval, expect } from "@bigmeech/parafin";
+import { classification } from "@bigmeech/parafin/evals/classification";
 
 const decision = classification({
   name: "Answerability demo",

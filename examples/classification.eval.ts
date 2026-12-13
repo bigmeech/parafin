@@ -1,5 +1,5 @@
-import { describe, it, afterEval, expect } from "parafin";
-import { classification } from "parafin/evals/classification";
+import { describe, it, afterEval, expect } from "@bigmeech/parafin";
+import { classification } from "@bigmeech/parafin/evals/classification";
 
 // Known synthetic outputs; replace predictions with your API or browser adapter.
 const binary = classification({

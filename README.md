@@ -9,8 +9,8 @@ You do not need a data science background. If you can write a JavaScript functio
 This test checks that a greeting matches what we expected:
 
 ```ts
-import { describe, it, expect } from "parafin";
-import { exactMatch } from "parafin/evals";
+import { describe, it, expect } from "@bigmeech/parafin";
+import { exactMatch } from "@bigmeech/parafin/evals";
 
 describe("Greeting", () => {
   it("says hello to Ada", async ({ evaluate }) => {
@@ -34,8 +34,17 @@ Keep the `expect` line: recording a wrong answer alone does not fail a test. You
 
 Use Node **22.18 or newer**. In your application directory:
 
+Parafin is distributed through **GitHub Packages**, using npm to install it. Add this line to your project's `.npmrc` file:
+
+```ini
+@bigmeech:registry=https://npm.pkg.github.com
+```
+
+Sign in to that registry with a GitHub personal access token (classic) that has `read:packages` permission and access to the package. Use the token as the password when prompted; do not put it in committed files:
+
 ```sh
-npm install --save-dev parafin
+npm login --scope=@bigmeech --auth-type=legacy --registry=https://npm.pkg.github.com
+npm install --save-dev @bigmeech/parafin
 ```
 
 Save the test above as `evals/greeting.eval.ts`. These examples use ES modules: your project's `package.json` should contain `"type": "module"`. If your project uses CommonJS, save the test as `evals/greeting.eval.mts` instead and pass that filename to the command.
@@ -44,7 +53,7 @@ Save the test above as `evals/greeting.eval.ts`. These examples use ES modules: 
 npx parafin run evals/greeting.eval.ts
 ```
 
-You do not need to clone or build Parafin to use the npm package. For a complete walkthrough, see [Getting started](docs/getting-started.md).
+You do not need to clone or build Parafin to use the installed package. For a complete walkthrough, see [Getting started](docs/getting-started.md).
 
 ## Terminal preview
 

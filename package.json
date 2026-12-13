@@ -1,5 +1,5 @@
 {
-  "name": "parafin",
+  "name": "@bigmeech/parafin",
   "version": "0.1.0",
   "description": "A TypeScript testing framework for AI evaluations",
   "type": "module",
@@ -91,5 +91,16 @@
     "cli-spinners": "^3.4.0",
     "log-update": "^8.0.0",
     "picocolors": "^1.1.1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bigmeech/parafin.git"
+  },
+  "homepage": "https://github.com/bigmeech/parafin#readme",
+  "bugs": {
+    "url": "https://github.com/bigmeech/parafin/issues"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
   }
 }

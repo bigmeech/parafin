@@ -6,10 +6,19 @@ This guide checks a greeting function. You do not need an AI model, API key, or 
 
 ## 1. Install Parafin
 
-Use Node **22.18 or newer**. Run this in your application's directory:
+Use Node **22.18 or newer**. Work in your application's directory.
+
+Parafin is distributed through **GitHub Packages**, using npm to install it. Add this line to your project's `.npmrc` file:
+
+```ini
+@bigmeech:registry=https://npm.pkg.github.com
+```
+
+Sign in to that registry with a GitHub personal access token (classic) that has `read:packages` permission and access to the package. Use the token as the password when prompted; do not put it in committed files:
 
 ```sh
-npm install --save-dev parafin
+npm login --scope=@bigmeech --auth-type=legacy --registry=https://npm.pkg.github.com
+npm install --save-dev @bigmeech/parafin
 ```
 
 This adds Parafin to your project's development dependencies. You do not need a separate Parafin checkout or a build step.
@@ -31,8 +40,8 @@ Add that field to your existing file; do not replace the rest of its contents. I
 Create `evals/greeting.eval.ts`:
 
 ```ts
-import { describe, it, expect } from "parafin";
-import { exactMatch } from "parafin/evals";
+import { describe, it, expect } from "@bigmeech/parafin";
+import { exactMatch } from "@bigmeech/parafin/evals";
 
 function greet(name: string): string {
   return `Hello, ${name}!`;
@@ -88,7 +97,7 @@ When you omit the filename, Parafin looks for files ending in `.eval.ts` or `.ev
 Create `parafin.config.ts` in the application root:
 
 ```ts
-import { defineConfig } from "parafin";
+import { defineConfig } from "@bigmeech/parafin";
 
 export default defineConfig({
   include: ["evals/**/*.eval.ts"],
