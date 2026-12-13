@@ -26,6 +26,10 @@
     "./evals/classification": {
       "types": "./dist/evals/classification.d.ts",
       "default": "./dist/evals/classification.js"
+    },
+    "./evals/faithfulness": {
+      "types": "./dist/evals/faithfulness.d.ts",
+      "default": "./dist/evals/faithfulness.js"
     }
   },
   "files": [
@@ -39,14 +43,15 @@
     "test": "npm run build && npm run test:types && node --test test/*.test.mjs",
     "demo": "npm run build && node dist/cli.js run examples/demo.eval.ts",
     "prepack": "npm run build",
-    "test:types": "tsc --noEmit --module nodenext --target es2022 --strict test/api-types.ts examples/demo.eval.ts examples/classification.eval.ts",
+    "test:types": "tsc --noEmit --module nodenext --target es2022 --strict test/api-types.ts examples/demo.eval.ts examples/classification.eval.ts examples/faithfulness.eval.ts",
     "test:coverage": "npm run build && npm run test:types && c8 node --test test/*.test.mjs",
     "demo:classification": "npm run build && node dist/cli.js run examples/classification.eval.ts",
     "lint": "eslint . --max-warnings 0",
     "lint:fix": "eslint . --fix --max-warnings 0",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "npm run format:check && npm run lint && npm run test:coverage"
+    "check": "npm run format:check && npm run lint && npm run test:coverage",
+    "demo:faithfulness": "npm run build && node dist/cli.js run examples/faithfulness.eval.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

@@ -1,8 +1,10 @@
+import type { FaithfulnessDetails } from "./evals/faithfulness.js";
 import type { EvaluatorReporter } from "./reporters/types.js";
 export interface EvaluationResult<V> {
   value: V;
   explanation?: string;
   measurements?: Record<string, number>;
+  faithfulness?: FaithfulnessDetails;
   classification?: {
     labels: readonly string[];
     expected: string;

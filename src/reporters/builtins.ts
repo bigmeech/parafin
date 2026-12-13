@@ -1,3 +1,5 @@
+import { faithfulnessReporter } from "./faithfulness.js";
+export { faithfulnessReporter } from "./faithfulness.js";
 import type { EvaluatorReporter } from "./types.js";
 import { classificationReporter } from "./classification.js";
 
@@ -96,6 +98,7 @@ export const rubricReporter = valueReporter("rubric");
 export const pairwiseReporter = valueReporter("pairwise");
 export const defaultEvaluatorReporters: readonly EvaluatorReporter[] = [
   classificationReporter,
+  faithfulnessReporter,
   exactMatchReporter,
   containsFactsReporter,
   precisionAtKReporter,

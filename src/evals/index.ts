@@ -151,3 +151,13 @@ export function pairwise<I>(options: {
     },
   };
 }
+
+export { faithfulness, faithfulnessSummaries } from "./faithfulness.js";
+export type {
+  FaithfulnessInput,
+  FaithfulnessClaim,
+  FaithfulnessDetails,
+  FaithfulnessOptions,
+  FaithfulnessSummary,
+  FaithfulnessEvaluator,
+} from "./faithfulness.js";

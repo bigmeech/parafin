@@ -13,6 +13,8 @@ In the signatures below, `?` means optional, `Promise` means you should `await` 
 | `@bigmeech/parafin/evals/classification` | Classification factory and its types                                          |
 | `@bigmeech/parafin/reporters`            | Console, JSON, HTML, evaluator reporters, progress and report server          |
 
+The faithfulness evaluator is new on `main` and is not included in the published `0.1.0` package yet.
+
 ## Suites and cases
 
 | API                                 | Behavior                                              |
@@ -100,7 +102,7 @@ export const nonempty = defineEvaluator<string, boolean>({
 
 `defineEvaluator<I, V>(evaluator): Evaluator<I, V>` is an identity helper. The contract has `name`, optional `reporter`, and `evaluate(input, { signal })`, returning `EvaluationResult<V>` or its promise.
 
-A result has required `value` and optional `explanation: string`, `measurements: Record<string, number>`, and classification metadata `{ labels, expected, predicted, positive? }`. Use JSON-serializable values if results will be written to reports.
+A result has required `value` and optional `faithfulness` claim details, `explanation: string`, `measurements: Record<string, number>`, and classification metadata `{ labels, expected, predicted, positive? }`. Use JSON-serializable values if results will be written to reports.
 
 ## Built-in evaluators
 
@@ -110,6 +112,7 @@ All factories below are exported from `@bigmeech/parafin/evals`. Inputs go to `c
 
 | Factory                                        | Input                                                                                 | Value and constraints                                                       |
 | ---------------------------------------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `faithfulness({ name?, judge })`               | `{ answer, sources }`                                                                 | Fraction of claims supported by sources, according to your judge            |
 | `exactMatch<T>()`                              | `{ expected: T, actual: T }`                                                          | True if both values match, including nested objects                         |
 | `containsFacts()`                              | `{ answer: string, facts: readonly string[] }`                                        | Fraction of literal, case-sensitive facts found; facts must be nonempty     |
 | `classification({ labels, positive?, name? })` | `{ expected, predicted }`                                                             | Boolean label equality plus matrix metadata                                 |
@@ -126,7 +129,19 @@ Retrieval ID collections are readonly string arrays. `k` must be a positive safe
 
 Judge callbacks receive `(input, { signal })` and return a promise of `EvaluationResult<V>`. Supply your own model/provider call or other judging logic. Parafin validates returned values but does not choose or invoke a model automatically.
 
-Stable reporter IDs are `exact-match`, `contains-facts`, `classification`, `precision`, `recall`, `reciprocal-rank`, `ndcg`, `schema`, `citation-validity`, `rubric`, and `pairwise`.
+Stable reporter IDs are `faithfulness`, `exact-match`, `contains-facts`, `classification`, `precision`, `recall`, `reciprocal-rank`, `ndcg`, `schema`, `citation-validity`, `rubric`, and `pairwise`.
+
+## Faithfulness
+
+`faithfulness({ name?, judge }): FaithfulnessEvaluator` is exported from `@bigmeech/parafin/evals` and `@bigmeech/parafin/evals/faithfulness`.
+
+Input: `{ answer: string, sources: readonly { id: string, text: string }[] }`.
+
+The async `judge(input, { signal })` returns `{ claims }`. Each claim has `text`, `verdict: "supported" | "unsupported" | "contradicted"`, `explanation`, and `sourceIds: readonly string[]`. Text and explanations must be nonempty. Source IDs must be unique and known; supported/contradicted claims require at least one reference. Empty answers and empty claim lists are rejected. Empty source lists allow only unsupported claims.
+
+The value is supported claims divided by total claims. `result.faithfulness.claims` contains copied details. `measurements` contains `claims`, `supported`, `unsupported`, and `contradicted` counts. The default name and reporter ID are `faithfulness`.
+
+`evaluator.summarize(report)` returns a `FaithfulnessSummary` for its name, including an empty summary if no observations match. `faithfulnessSummaries(report)` returns all named summaries. The dedicated `faithfulnessReporter` is exported from `@bigmeech/parafin/reporters` and included in the defaults. See the [faithfulness guide](faithfulness.md) for summary fields, averaging rules, and judging limits.
 
 ## Classification and metrics
 
@@ -184,7 +199,7 @@ Import from `@bigmeech/parafin/reporters`:
 | `valueReporter(id)`                                 | Generic scalar/categorical evaluator reporter                                    |
 | `defaultEvaluatorReporters`                         | Default plugin list                                                              |
 
-Named plugins: `classificationReporter`, `exactMatchReporter`, `containsFactsReporter`, `precisionAtKReporter`, `recallAtKReporter`, `reciprocalRankReporter`, `ndcgReporter`, `schemaReporter`, `citationValidityReporter`, `rubricReporter`, and `pairwiseReporter`.
+Named plugins: `faithfulnessReporter`, `classificationReporter`, `exactMatchReporter`, `containsFactsReporter`, `precisionAtKReporter`, `recallAtKReporter`, `reciprocalRankReporter`, `ndcgReporter`, `schemaReporter`, `citationValidityReporter`, `rubricReporter`, and `pairwiseReporter`.
 
 `EvaluatorReporter` requires `readonly id`, `summarize(report): unknown`, and `html(summary): string`; optional members are `console(summary): string` and `readonly script: string`. Duplicate IDs are rejected. See [reports](reports.md) for extension and serving examples.
 

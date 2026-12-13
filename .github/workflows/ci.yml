@@ -60,9 +60,12 @@ jobs:
           import { it, expect } from '@bigmeech/parafin';
           import { exactMatch } from '@bigmeech/parafin/evals';
           import { classification } from '@bigmeech/parafin/evals/classification';
+          import { faithfulness } from '@bigmeech/parafin/evals/faithfulness';
           import { htmlReport } from '@bigmeech/parafin/reporters';
           it('installed package works', async ({ evaluate }) => {
             expect(typeof htmlReport).toBe('function');
+            const grounding = faithfulness({ judge: async () => ({ claims: [{ text: 'A claim', verdict: 'unsupported', explanation: 'No sources', sourceIds: [] }] }) });
+            expect((await evaluate(grounding, { answer: 'A claim', sources: [] })).value).toBe(0);
             expect((await evaluate(exactMatch(), { expected: 'ready', actual: 'ready' })).value).toBe(true);
             expect((await evaluate(classification({ labels: ['yes', 'no'] }), { expected: 'yes', predicted: 'yes' })).value).toBe(true);
           });

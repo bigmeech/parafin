@@ -15,6 +15,8 @@ An **evaluation** (often shortened to **eval**) is a check of how well something
 7. [Plain-language glossary](glossary.md): look up unfamiliar words.
 8. [API reference](api-reference.md): look up function names, options, and returned values.
 
+[Checking support from sources](faithfulness.md) covers the new faithfulness evaluator.
+
 For contributors, [Checks and releases](releases.md) explains CI and publishing.
 
 Start with one test and one rule. You can add more checks once that works.

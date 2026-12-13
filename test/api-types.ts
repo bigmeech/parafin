@@ -33,3 +33,33 @@ classifier.evaluate(
 );
 // @ts-expect-error Positive label must be in the label union.
 classification({ labels: ["answer", "abstain"] as const, positive: "unknown" });
+
+import {
+  faithfulness,
+  type FaithfulnessClaim,
+} from "@bigmeech/parafin/evals/faithfulness";
+const grounding = faithfulness({
+  judge: async ({ answer }) => ({
+    claims: [
+      {
+        text: answer,
+        verdict: "unsupported",
+        explanation: "No evidence",
+        sourceIds: [],
+      },
+    ],
+  }),
+});
+async function checkFaithfulness(context: TestContext) {
+  const result = await context.evaluate(grounding, {
+    answer: "Hello",
+    sources: [],
+  });
+  const score: number = result.value;
+  const claims: FaithfulnessClaim[] | undefined = result.faithfulness?.claims;
+  void score;
+  void claims;
+  // @ts-expect-error Faithfulness requires an answer string.
+  await context.evaluate(grounding, { answer: 1, sources: [] });
+}
+void checkFaithfulness;
