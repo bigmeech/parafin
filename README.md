@@ -30,19 +30,21 @@ describe("Greeting", () => {
 
 Keep the `expect` line: recording a wrong answer alone does not fail a test. You decide which results are acceptable.
 
-## Try it
+## Install and run
 
-Use Node **22.18 or newer**. From this repository:
+Use Node **22.18 or newer**. In your application directory:
 
 ```sh
-npm ci
-npm run build
-npm run demo:classification
+npm install --save-dev parafin
 ```
 
-The classification demo checks whether items were put into the right categories. It uses fixed example answers, so it does not call an AI service or need an API key. It deliberately includes wrong answers but passes its overall acceptance rules.
+Save the test above as `evals/greeting.eval.ts`. These examples use ES modules: your project's `package.json` should contain `"type": "module"`. If your project uses CommonJS, save the test as `evals/greeting.eval.mts` instead and pass that filename to the command.
 
-To write your own test, follow [Getting started](docs/getting-started.md). Parafin is not published on npm yet; the guide explains how to install it from a local checkout.
+```sh
+npx parafin run evals/greeting.eval.ts
+```
+
+You do not need to clone or build Parafin to use the npm package. For a complete walkthrough, see [Getting started](docs/getting-started.md).
 
 ## Terminal preview
 
@@ -54,7 +56,7 @@ The completed run shows grouped cases, evaluator metrics, and links to the combi
 
 ![Parafin terminal showing ten passing cases, binary and multiclass metrics, and generated HTML report links](docs/images/terminal-results.png)
 
-These screenshots replay the actual ANSI output of `node dist/cli.js run examples/classification.eval.ts` in a terminal emulator. The demo uses synthetic predictions and aggregate thresholds: a passing run does not mean every prediction is correct. Timings and local report paths vary by machine. Run `npm run demo:classification` to try it yourself.
+These screenshots replay the actual ANSI output of `node dist/cli.js run examples/classification.eval.ts` in a terminal emulator. The demo uses synthetic predictions and aggregate thresholds: a passing run does not mean every prediction is correct. Timings and local report paths vary by machine. Contributors can run `npm run demo:classification` from a built repository checkout to reproduce the demo.
 
 ## Guides
 
@@ -96,7 +98,7 @@ By default, a test run writes a combined HTML report, a JSON file for other prog
 To view the reports through a local web server:
 
 ```sh
-node dist/cli.js serve reports
+npx parafin serve reports
 ```
 
 Open the printed address, normally [http://127.0.0.1:4173/](http://127.0.0.1:4173/). Keep the command running while browsing; press Ctrl+C to stop it. Serving reports does not run tests again.
@@ -140,7 +142,11 @@ TypeScript test files are loaded by Node, which removes type annotations but doe
 
 ## Working on Parafin itself
 
+These commands are for contributors working in a clone of this repository. Applications using the npm package do not need this build step.
+
 ```sh
+npm ci                   # Install the repository dependencies
+npm run build            # Compile the library
 npm test                 # Check the library's behavior
 npm run test:coverage    # Also measure how much library code the tests exercise
 npm run lint            # Check code style and common mistakes

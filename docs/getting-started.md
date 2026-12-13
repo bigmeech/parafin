@@ -4,24 +4,27 @@
 
 This guide checks a greeting function. You do not need an AI model, API key, or knowledge of statistics. You only need Node and basic TypeScript.
 
-## 1. Prepare Parafin
+## 1. Install Parafin
 
-Use Node 22.18 or newer. In the Parafin checkout:
-
-```sh
-npm ci
-npm run build
-```
-
-For a sibling application, install the local package from that application's directory:
+Use Node **22.18 or newer**. Run this in your application's directory:
 
 ```sh
-npm install --save-dev ../parafin
+npm install --save-dev parafin
 ```
 
-This records a `file:../parafin` dependency. Keep the sibling checkout available and rebuild Parafin after changing its source. A standalone application checkout cannot install that dependency without the corresponding sibling directory.
+This adds Parafin to your project's development dependencies. You do not need a separate Parafin checkout or a build step.
 
-For this tutorial, you can also work directly in the Parafin checkout: its package name resolves to its own built exports.
+If you are starting in an empty directory, create a `package.json` first with `npm init -y`.
+
+The `.ts` examples in this guide use ES modules. Your `package.json` should include:
+
+```json
+{
+  "type": "module"
+}
+```
+
+Add that field to your existing file; do not replace the rest of its contents. If your application uses CommonJS, keep its module setting and use `.mts` for the test file and `.mjs` for the configuration instead. Pass the `.mts` test filename explicitly when running it, or add it to the `include` pattern.
 
 ## 2. Write your first test
 
@@ -59,17 +62,13 @@ If you change the expected text to `"Goodbye, Ada!"`, the test fails. Keep the `
 
 ## 3. Run it
 
-From the Parafin checkout:
+From your application directory:
 
 ```sh
-node dist/cli.js run evals/greeting.eval.ts
+npx parafin run evals/greeting.eval.ts
 ```
 
-From an application with the local dependency:
-
-```sh
-node node_modules/parafin/dist/cli.js run evals/greeting.eval.ts
-```
+`npx` runs the Parafin command installed in your project. If you chose `.mts`, use `evals/greeting.eval.mts` in this command.
 
 An npm script can use the installed executable directly:
 

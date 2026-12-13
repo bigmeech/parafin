@@ -19,7 +19,7 @@ Start with one test and one rule. You can add more checks once that works.
 
 ## Before you begin
 
-Use Node **22.18 or newer**. These docs describe Parafin 0.1.0, which is currently installed from a local checkout rather than the npm registry.
+Use Node **22.18 or newer**. Install Parafin in your application with `npm install --save-dev parafin`. These guides assume you are using the npm package; you do not need to clone or build the library.
 
 The example scores and passing rules are there to explain the library. Choose your own rules based on what your application needs to do.
 
