@@ -63,3 +63,26 @@ async function checkFaithfulness(context: TestContext) {
   await context.evaluate(grounding, { answer: 1, sources: [] });
 }
 void checkFaithfulness;
+
+import {
+  retrieval,
+  type RetrievalMetrics,
+} from "@bigmeech/parafin/evals/retrieval";
+const search = retrieval({ k: [1, 5] });
+async function checkRetrieval(context: TestContext) {
+  const result = await context.evaluate(search, {
+    query: "Question",
+    retrievedIds: ["a"],
+    relevantIds: ["a"],
+  });
+  const metrics: RetrievalMetrics = result.value;
+  expect(metrics.atK[0]!.recall).toBe(1);
+  // @ts-expect-error Query text is required.
+  await context.evaluate(search, { retrievedIds: [], relevantIds: ["a"] });
+  // @ts-expect-error The strategy returns structured metrics, not one score.
+  const score: number = result.value;
+  void score;
+}
+void checkRetrieval;
+// @ts-expect-error Cutoffs are a list, not a scalar.
+retrieval({ k: 5 });

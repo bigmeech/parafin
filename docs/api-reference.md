@@ -13,7 +13,7 @@ In the signatures below, `?` means optional, `Promise` means you should `await` 
 | `@bigmeech/parafin/evals/classification` | Classification factory and its types                                          |
 | `@bigmeech/parafin/reporters`            | Console, JSON, HTML, evaluator reporters, progress and report server          |
 
-The faithfulness evaluator is new on `main` and is not included in the published `0.1.0` package yet.
+Faithfulness and the full retrieval strategy are new and are not included in the published `0.1.0` package yet.
 
 ## Suites and cases
 
@@ -102,7 +102,7 @@ export const nonempty = defineEvaluator<string, boolean>({
 
 `defineEvaluator<I, V>(evaluator): Evaluator<I, V>` is an identity helper. The contract has `name`, optional `reporter`, and `evaluate(input, { signal })`, returning `EvaluationResult<V>` or its promise.
 
-A result has required `value` and optional `faithfulness` claim details, `explanation: string`, `measurements: Record<string, number>`, and classification metadata `{ labels, expected, predicted, positive? }`. Use JSON-serializable values if results will be written to reports.
+A result has required `value` and optional `retrieval` ranking details, `faithfulness` claim details, `explanation: string`, `measurements: Record<string, number>`, and classification metadata `{ labels, expected, predicted, positive? }`. Use JSON-serializable values if results will be written to reports.
 
 ## Built-in evaluators
 
@@ -129,7 +129,21 @@ Retrieval ID collections are readonly string arrays. `k` must be a positive safe
 
 Judge callbacks receive `(input, { signal })` and return a promise of `EvaluationResult<V>`. Supply your own model/provider call or other judging logic. Parafin validates returned values but does not choose or invoke a model automatically.
 
-Stable reporter IDs are `faithfulness`, `exact-match`, `contains-facts`, `classification`, `precision`, `recall`, `reciprocal-rank`, `ndcg`, `schema`, `citation-validity`, `rubric`, and `pairwise`.
+Stable reporter IDs are `retrieval`, `faithfulness`, `exact-match`, `contains-facts`, `classification`, `precision`, `recall`, `reciprocal-rank`, `ndcg`, `schema`, `citation-validity`, `rubric`, and `pairwise`.
+
+## Retrieval strategy
+
+`retrieval({ name?, k? }): RetrievalEvaluator` is exported from `@bigmeech/parafin/evals` and `@bigmeech/parafin/evals/retrieval`. It complements the existing scalar retrieval checks without changing them.
+
+Input: `{ query: string, retrievedIds: readonly string[], relevantIds: readonly string[] }`. Cutoffs are supplied as `k: readonly number[]`, defaulting to `[1, 3, 5, 10]`. The default name is `retrieval`.
+
+`value: RetrievalMetrics` contains full-ranking `reciprocalRank`, `averagePrecision`, and `atK: RetrievalAtK[]`. Each cutoff row contains `k`, `precision`, `recall`, `hitRate`, `reciprocalRank`, `averagePrecision`, and `ndcg`. `result.retrieval` stores a snapshot of query, IDs, and cutoffs.
+
+`evaluator.summarize(report): RetrievalSummary` returns named query averages (MRR, MAP and scores at each cutoff), case details, error count, and empty-ranking count. `retrievalSummaries(report, definitions = [])` returns all groups; definitions `{ name, k }` can preseed empty groups. Conflicting cutoff lists under the same name are rejected. No observations means null averages. Errors do not contribute to averages; empty rankings contribute zeros.
+
+Reference IDs are deduplicated; retrieved IDs must be unique. Both require nonempty strings. At least one reference ID is required. Relevance is binary. AP divides by the total count of relevant reference IDs, including missing documents. Precision@K divides by K even with fewer results. Full-ranking metrics use all supplied results. Details and examples: [Testing search results](retrieval.md).
+
+The default `retrievalReporter` is exported from `@bigmeech/parafin/reporters`. It provides console summaries and an HTML ranking report, including a dedicated evaluator page. Types are exported from both retrieval entry points.
 
 ## Faithfulness
 
@@ -199,7 +213,7 @@ Import from `@bigmeech/parafin/reporters`:
 | `valueReporter(id)`                                 | Generic scalar/categorical evaluator reporter                                    |
 | `defaultEvaluatorReporters`                         | Default plugin list                                                              |
 
-Named plugins: `faithfulnessReporter`, `classificationReporter`, `exactMatchReporter`, `containsFactsReporter`, `precisionAtKReporter`, `recallAtKReporter`, `reciprocalRankReporter`, `ndcgReporter`, `schemaReporter`, `citationValidityReporter`, `rubricReporter`, and `pairwiseReporter`.
+Named plugins: `retrievalReporter`, `faithfulnessReporter`, `classificationReporter`, `exactMatchReporter`, `containsFactsReporter`, `precisionAtKReporter`, `recallAtKReporter`, `reciprocalRankReporter`, `ndcgReporter`, `schemaReporter`, `citationValidityReporter`, `rubricReporter`, and `pairwiseReporter`.
 
 `EvaluatorReporter` requires `readonly id`, `summarize(report): unknown`, and `html(summary): string`; optional members are `console(summary): string` and `readonly script: string`. Duplicate IDs are rejected. See [reports](reports.md) for extension and serving examples.
 

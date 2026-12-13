@@ -38,15 +38,15 @@ export type {
   ClassificationInput,
   ClassificationOptions,
 } from "./classification.js";
-interface RetrievalInput {
+interface RankedIdsInput {
   retrievedIds: readonly string[];
   relevantIds: readonly string[];
 }
-function retrieval(
+function retrievalMetric(
   name: string,
   k: number,
   score: (hits: boolean[], relevant: number) => number,
-): Evaluator<RetrievalInput, number> {
+): Evaluator<RankedIdsInput, number> {
   if (!Number.isSafeInteger(k) || k < 1)
     throw new Error("k must be a positive integer");
   return {
@@ -67,16 +67,20 @@ function retrieval(
   };
 }
 export const precisionAtK = ({ k }: { k: number }) =>
-  retrieval("precision", k, (hits) => hits.filter(Boolean).length / k);
+  retrievalMetric("precision", k, (hits) => hits.filter(Boolean).length / k);
 export const recallAtK = ({ k }: { k: number }) =>
-  retrieval("recall", k, (hits, total) => hits.filter(Boolean).length / total);
+  retrievalMetric(
+    "recall",
+    k,
+    (hits, total) => hits.filter(Boolean).length / total,
+  );
 export const reciprocalRank = ({ k }: { k: number }) =>
-  retrieval("reciprocal-rank", k, (hits) => {
+  retrievalMetric("reciprocal-rank", k, (hits) => {
     const index = hits.indexOf(true);
     return index < 0 ? 0 : 1 / (index + 1);
   });
 export const ndcg = ({ k }: { k: number }) =>
-  retrieval("ndcg", k, (hits, total) => {
+  retrievalMetric("ndcg", k, (hits, total) => {
     const dcg = hits.reduce(
       (sum, hit, i) => sum + (hit ? 1 / Math.log2(i + 2) : 0),
       0,
@@ -161,3 +165,15 @@ export type {
   FaithfulnessSummary,
   FaithfulnessEvaluator,
 } from "./faithfulness.js";
+
+export { retrieval, retrievalSummaries } from "./retrieval.js";
+export type {
+  RetrievalInput,
+  RetrievalOptions,
+  RetrievalAtK,
+  RetrievalMetrics,
+  RetrievalDetails,
+  RetrievalAverage,
+  RetrievalSummary,
+  RetrievalEvaluator,
+} from "./retrieval.js";

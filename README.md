@@ -82,7 +82,7 @@ Start with the first guide; the others explain one topic at a time.
 
 ## Implemented evaluators
 
-An **evaluator** is a reusable check. These 12 checks are implemented on `main`. Faithfulness is new and is not in the published `0.1.0` package yet. A **score** is a number describing the result; many scores here use `0` to `1`, where `1` means 100%.
+An **evaluator** is a reusable check. These 13 checks are implemented on `main`. Faithfulness and the full retrieval strategy are new and are not in the published `0.1.0` package yet. A **score** is a number describing the result; many scores here use `0` to `1`, where `1` means 100%.
 
 | Evaluator          | What it checks                                                                                               |
 | ------------------ | ------------------------------------------------------------------------------------------------------------ |
@@ -90,6 +90,7 @@ An **evaluator** is a reusable check. These 12 checks are implemented on `main`.
 | `faithfulness`     | Are the answer's claims supported by the sources? Uses your judging function; [guide](docs/faithfulness.md). |
 | `containsFacts`    | Does the answer contain the required pieces of text? This checks wording, not meaning.                       |
 | `classification`   | Did the application choose the right category, such as `answer` or `abstain`?                                |
+| `retrieval`        | Evaluate a whole search ranking with multiple metrics and its own report; [guide](docs/retrieval.md).        |
 | `precisionAtK`     | Of the first K search results, how many are useful? K is a number you choose.                                |
 | `recallAtK`        | Of all the useful items we expected, how many appear in the first K results?                                 |
 | `reciprocalRank`   | How close to the top is the first useful search result?                                                      |
@@ -117,7 +118,7 @@ The HTML report lets you search cases, filter failures, and inspect each recorde
 
 ## Evaluator roadmap
 
-The 12 evaluators above are implemented on `main`; faithfulness will be included in the next package release. The additions below are ideas for future work, not available functions or promised release dates. You can already write your own checks with `defineEvaluator`, or supply a judging function to `rubric` and `pairwise`.
+The 13 evaluators above are implemented on `main`; faithfulness and the full retrieval strategy will be included in the next package release. The additions below are ideas for future work, not available functions or promised release dates. You can already write your own checks with `defineEvaluator`, or supply a judging function to `rubric` and `pairwise`.
 
 The plan is to keep the same test-writing style for every evaluator. Each kind of check will have a suitable report: for example, a table of wrong categories or a chart of response times.
 
@@ -127,7 +128,7 @@ The plan is to keep the same test-writing style for every evaluator. Each kind o
 | Answers based on documents (RAG) | Faithfulness is implemented. Planned additions check whether the search found enough useful information.                                                                                     |
 | Citations                        | Are sources included, and do the cited passages actually support the claims?                                                                                                                 |
 | More category checks             | Can we check several categories per item, a list of best guesses, and whether confidence scores are trustworthy? This includes top-k accuracy, calibration, and ROC/precision-recall charts. |
-| Better search checks             | How often is useful information found, and how high does it appear? This includes average precision/MAP, hit rate, and graded NDCG.                                                          |
+| Better search checks             | How often is useful information found, and how high does it appear? Average precision/MAP and hit rate are implemented in the retrieval strategy. Graded NDCG is planned.                    |
 | Extracting fields                | Did the system correctly extract names, dates, amounts, and required fields?                                                                                                                 |
 | Generated text                   | How closely does text match a reference? This includes word-overlap scores (ROUGE/BLEU), edit distance, and meaning-based similarity.                                                        |
 | Number predictions               | How far is a predicted number from the correct number? This includes absolute error, MAE, MSE, RMSE, and allowed-error checks.                                                               |
