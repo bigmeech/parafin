@@ -1,6 +1,6 @@
 # API reference
 
-Use this page to look up exact function names and options. You do not need to read it from beginning to end. Start with [getting started](getting-started.md) if this is your first test. The [glossary](glossary.md) explains unfamiliar terms.
+Use this page to look up exact function names and options. Start with [getting started](getting-started.md) if this is your first test. The [glossary](glossary.md) explains unfamiliar terms.
 
 In the signatures below, `?` means optional, `Promise` means you should `await` the result, and `I` / `V` are placeholders for the input and returned value types. `readonly` means you should not change the collection through that reference. Imports use the installed package name.
 

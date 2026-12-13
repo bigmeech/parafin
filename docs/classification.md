@@ -79,8 +79,6 @@ Read it one cell at a time:
 
 The diagonal cells are correct choices. Here, 3 of the 4 choices were correct. That is **accuracy**: `3 / 4 = 0.75`, or 75%.
 
-Start with this table and accuracy. You can understand the example without learning every score below.
-
 ## Why accuracy is not always enough
 
 Suppose only 1 of 100 emails is spam. A filter that always says “not spam” is 99% accurate, but misses every spam email.
@@ -107,7 +105,7 @@ It should have answered three times, but answered twice. Recall is `2 / 3`, or a
 
 ### F1: one score combining precision and recall
 
-F1 combines those two scores. It is high when both are high. In this example, it is `0.8`, or 80%. You do not need to calculate it yourself; Parafin does that.
+F1 combines those two scores. It is high when both are high. In this example, it is `0.8`, or 80%. Parafin calculates it automatically.
 
 ### The four count abbreviations
 
@@ -146,7 +144,7 @@ Keep different experiments under different evaluator names. Results are grouped 
 
 ## Optional: the formulas
 
-You can skip this section unless you need to compare calculations with another tool.
+These formulas can help when comparing calculations with another tool.
 
 - Accuracy: correct choices / all choices.
 - Precision: TP / (TP + FP).

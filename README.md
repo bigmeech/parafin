@@ -2,8 +2,6 @@
 
 Parafin helps you test AI applications using TypeScript. Give your application an input, check its answer, and see the results in your terminal or a web page.
 
-You do not need a data science background. If you can write a JavaScript function and compare its output with an expected value, you can start here. An **evaluation**, or **eval**, is simply a check of how well your application performs a task.
-
 ## Your first test
 
 This test checks that a greeting matches what we expected:

@@ -2,7 +2,7 @@
 
 Parafin helps you check whether your application gives good answers. You write TypeScript tests, run them, and get a report showing what worked and what did not.
 
-An **evaluation** (often shortened to **eval**) is a check of how well something works. You do not need statistics or machine-learning experience to write one. These guides assume only basic JavaScript or TypeScript knowledge.
+An **evaluation** (often shortened to **eval**) is a check of how well something works.
 
 ## Where to start
 

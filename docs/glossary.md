@@ -2,7 +2,7 @@
 
 [Documentation index](README.md)
 
-You do not need to memorize these words. Use this page when a report or guide uses an unfamiliar term.
+Definitions of terms used in the guides and reports.
 
 ## Writing tests
 
@@ -74,7 +74,7 @@ Suppose the useful documents are `A`, `B`, and `C`. Your search returns `X`, `A`
 - **Precision at K** asks how many of those three results are useful. Two are useful: `2 / 3`.
 - **Recall at K** asks how many of the three useful documents were found. Two were found: `2 / 3`. Document C was missed.
 - **Reciprocal rank** looks at the first useful result. A is second, so the score is `1 / 2 = 0.5`. Finding a useful result first would score `1`.
-- **NDCG** rewards useful results appearing earlier in the list. You do not need to calculate it by hand. In the current evaluator, each document is either useful or not; different degrees of usefulness are a proposed addition.
+- **NDCG** rewards useful results appearing earlier in the list. In the current evaluator, each document is either useful or not; different degrees of usefulness are a proposed addition.
 
 For these checks, you supply the useful document IDs in `relevantIds` and the actual search results in `retrievedIds`. Parafin does not decide which documents are useful for you.
 

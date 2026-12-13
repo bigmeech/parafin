@@ -2,7 +2,7 @@
 
 [Documentation index](README.md) · Next: [Framework concepts](concepts.md)
 
-This guide checks a greeting function. You do not need an AI model, API key, or knowledge of statistics. You only need Node and basic TypeScript.
+This guide checks a greeting function. The example runs locally without an AI model or API key.
 
 ## 1. Install Parafin
 
