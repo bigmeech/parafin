@@ -73,7 +73,7 @@ While developing this repository, use `node dist/cli.js` in place of `parafin`. 
 
 Numeric assertions reject undefined, null and non-finite metrics rather than treating missing data as success.
 
-## Evaluators
+## Implemented evaluators
 
 All use `await evaluate(evaluator, input)`. An evaluator produces observations; an explicit assertion determines the acceptance threshold.
 
@@ -142,6 +142,35 @@ Matrices use **rows = actual** and **columns = predicted**. Per-class metrics ar
 Aggregation groups observations by evaluator name, ordered labels and positive-label definition; use distinct names for different tasks or experiments. Each completed classification evaluation contributes one observation, including repeated attempts. Execution errors before a classification result do not count as false predictions. Review run errors alongside metrics so outages cannot appear as improved quality.
 
 Programmatic use: `run(config)` returns a `RunReport`; `confusionMatrices(report)` computes matrices; `htmlReport(report)` and `writeReport(path, content)` are available from `parafin/reporters`. `resetRegistry()` clears registered tests between embedded runs.
+
+## Evaluator roadmap
+
+The 11 built-in evaluators above are implemented. The catalogue below describes proposed additions; these are not yet built-in APIs or a committed release schedule. Some can already be implemented through `defineEvaluator`, `rubric`, or `pairwise` with application-supplied scoring logic.
+
+Every evaluator will use the same `describe` / `it.each` / `evaluate` / `expect` interface and sequential runner, with an appropriate evaluator-owned reporter. Aggregate metrics and visualizations belong to the evaluator's reporter rather than requiring a separate runner.
+
+| Family                    | Proposed evaluators and capabilities                                                                |
+| ------------------------- | --------------------------------------------------------------------------------------------------- |
+| Answer quality            | Semantic similarity, factual correctness, completeness, relevance, instruction following            |
+| RAG and grounding         | Faithfulness to context, unsupported claims, context relevance, context sufficiency                 |
+| Citations                 | Citation presence, claim support, citation completeness, passage accuracy                           |
+| Classification extensions | Multilabel classification, top-k accuracy, probability calibration, ROC and precision-recall curves |
+| Retrieval extensions      | Average precision/MAP, hit rate, graded-relevance NDCG                                              |
+| Structured extraction     | Field accuracy, required-field coverage, entity/span precision and recall                           |
+| Text generation           | ROUGE, BLEU, edit distance, embedding similarity                                                    |
+| Numerical predictions     | Absolute error, MAE, MSE, RMSE, tolerance checks                                                    |
+| Safety                    | Toxicity, sensitive-data leakage, prompt-injection resistance, refusal appropriateness              |
+| Fairness                  | Outcome and error-rate differences across specified groups                                          |
+| Agents and tools          | Tool selection, argument correctness, execution success, trajectory constraints, task completion    |
+| Conversations             | Context retention, consistency, goal completion across turns                                        |
+| Robustness                | Paraphrase consistency, noisy-input tolerance, adversarial-input handling                           |
+| Reliability               | Repeated-run consistency, failure rate, abstention behavior                                         |
+| Performance and cost      | Latency, token usage, cost, request/tool-call budgets                                               |
+| Code generation           | Compilation, execution correctness, test-suite success                                              |
+| Multimodal                | OCR accuracy, image-question correctness, transcription error rates                                 |
+| Human assessment          | Human scores, preferences, reviewer agreement                                                       |
+
+For the initial document-backed assistant use case, proposed priorities are faithfulness, answer correctness, citation support, context sufficiency, and latency/cost. Judge-backed evaluators will require an explicit judge implementation or provider configuration; the existing `rubric` and `pairwise` evaluators do not invoke a model automatically.
 
 ## Current boundaries
 
