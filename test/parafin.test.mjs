@@ -132,7 +132,9 @@ nodeTest("focus, grep and zero-match protection", async () => {
     report.cases.map((c) => c.status),
     ["skipped", "passed"],
   );
-  assert.equal((await run({ grep: "missing" })).errors.length, 1);
+  assert.deepEqual((await run({ grep: "missing", allowOnly: true })).errors, [
+    "No tests matched",
+  ]);
 });
 nodeTest(
   "setup failure does not run body, teardown errors fail run",
