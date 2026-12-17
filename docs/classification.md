@@ -158,3 +158,7 @@ These formulas can help when comparing calculations with another tool.
 Zero denominators produce `null`. Macro averages skip undefined scores. Weighted averages use each category's support and recalculate the total weight using only categories with a defined score.
 
 See the [API reference](api-reference.md#classification-and-metrics) for exact return fields.
+
+## When your classifier returns probabilities
+
+Use [classification confidence](classification-confidence.md) for binary probability quality, calibration, ROC and precision–recall curves, and threshold comparisons. The single-label evaluator above continues to accept category predictions directly.

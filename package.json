@@ -34,6 +34,10 @@
     "./evals/retrieval": {
       "types": "./dist/evals/retrieval.d.ts",
       "default": "./dist/evals/retrieval.js"
+    },
+    "./evals/classification-confidence": {
+      "types": "./dist/evals/classification-confidence.d.ts",
+      "default": "./dist/evals/classification-confidence.js"
     }
   },
   "files": [
@@ -47,7 +51,7 @@
     "test": "npm run build && npm run test:types && node --test test/*.test.mjs",
     "demo": "npm run build && node dist/cli.js run examples/demo.eval.ts",
     "prepack": "npm run build",
-    "test:types": "tsc --noEmit --module nodenext --target es2022 --strict test/api-types.ts examples/demo.eval.ts examples/classification.eval.ts examples/faithfulness.eval.ts examples/retrieval.eval.ts",
+    "test:types": "tsc --noEmit --module nodenext --target es2022 --strict test/api-types.ts examples/demo.eval.ts examples/classification.eval.ts examples/faithfulness.eval.ts examples/retrieval.eval.ts examples/classification-confidence.eval.ts",
     "test:coverage": "npm run build && npm run test:types && c8 node --test test/*.test.mjs",
     "demo:classification": "npm run build && node dist/cli.js run examples/classification.eval.ts",
     "lint": "eslint . --max-warnings 0",
@@ -56,7 +60,8 @@
     "format:check": "prettier --check .",
     "check": "npm run format:check && npm run lint && npm run test:coverage",
     "demo:faithfulness": "npm run build && node dist/cli.js run examples/faithfulness.eval.ts",
-    "demo:retrieval": "npm run build && node dist/cli.js run examples/retrieval.eval.ts"
+    "demo:retrieval": "npm run build && node dist/cli.js run examples/retrieval.eval.ts",
+    "demo:confidence": "npm run build && node dist/cli.js run examples/classification-confidence.eval.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

@@ -30,3 +30,5 @@ Use Node **22.18 or newer**. Follow [Getting started](getting-started.md) to con
 The example scores and passing rules are there to explain the library. Choose your own rules based on what your application needs to do.
 
 Parafin runs tests one after another. It can check exact answers, categories, search results, and rules you supply yourself. It does not automatically connect to an AI model. See the [README](../README.md#current-limits) for current limits.
+
+- [Checking confidence and choosing a cutoff](classification-confidence.md): probability quality, curves and threshold comparisons.

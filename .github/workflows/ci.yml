@@ -61,9 +61,12 @@ jobs:
           import { exactMatch } from '@bigmeech/parafin/evals';
           import { classification } from '@bigmeech/parafin/evals/classification';
           import { faithfulness } from '@bigmeech/parafin/evals/faithfulness';
+          import { classificationConfidence } from '@bigmeech/parafin/evals/classification-confidence';
           import { retrieval } from '@bigmeech/parafin/evals/retrieval';
           import { htmlReport } from '@bigmeech/parafin/reporters';
           it('installed package works', async ({ evaluate }) => {
+            const confidence = await evaluate(classificationConfidence({ labels: ['yes', 'no'], positive: 'yes' }), { expected: 'yes', probability: 0.9 });
+            expect(confidence.value.correct).toBe(true);
             expect(typeof htmlReport).toBe('function');
             const ranking = await evaluate(retrieval({ k: [1] }), { query: 'Test query', retrievedIds: ['a'], relevantIds: ['a'] });
             expect(ranking.value.atK[0].recall).toBe(1);
@@ -74,6 +77,7 @@ jobs:
           });
           TEST
           ./node_modules/.bin/parafin run smoke.eval.mts
+          test -s reports/evaluation-evaluators/evaluator-classification-confidence.html
           test -s reports/evaluation.html
           test -s reports/evaluation.json
           test -s reports/evaluation-evaluators/evaluator-retrieval.html

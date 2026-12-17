@@ -1,3 +1,5 @@
+import { classificationConfidenceReporter } from "./classification-confidence.js";
+export { classificationConfidenceReporter } from "./classification-confidence.js";
 import { retrievalReporter } from "./retrieval.js";
 export { retrievalReporter } from "./retrieval.js";
 import { faithfulnessReporter } from "./faithfulness.js";
@@ -100,6 +102,7 @@ export const rubricReporter = valueReporter("rubric");
 export const pairwiseReporter = valueReporter("pairwise");
 export const defaultEvaluatorReporters: readonly EvaluatorReporter[] = [
   classificationReporter,
+  classificationConfidenceReporter,
   retrievalReporter,
   faithfulnessReporter,
   exactMatchReporter,

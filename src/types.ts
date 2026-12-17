@@ -1,3 +1,4 @@
+import type { ConfidenceDetails } from "./evals/classification-confidence.js";
 import type { RetrievalDetails } from "./evals/retrieval.js";
 import type { FaithfulnessDetails } from "./evals/faithfulness.js";
 import type { EvaluatorReporter } from "./reporters/types.js";
@@ -5,6 +6,7 @@ export interface EvaluationResult<V> {
   value: V;
   explanation?: string;
   measurements?: Record<string, number>;
+  confidence?: ConfidenceDetails;
   retrieval?: RetrievalDetails;
   faithfulness?: FaithfulnessDetails;
   classification?: {

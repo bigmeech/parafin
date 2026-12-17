@@ -86,3 +86,38 @@ async function checkRetrieval(context: TestContext) {
 void checkRetrieval;
 // @ts-expect-error Cutoffs are a list, not a scalar.
 retrieval({ k: 5 });
+
+import {
+  classificationConfidence,
+  type ConfidenceSummary,
+} from "../src/evals/classification-confidence.js";
+const confidenceEvaluator = classificationConfidence({
+  labels: ["yes", "no"],
+  positive: "yes",
+});
+const confidenceResult = await confidenceEvaluator.evaluate(
+  { expected: "yes", probability: 0.8 },
+  { signal: new AbortController().signal },
+);
+const confidenceLabel: "yes" | "no" = confidenceResult.value.predicted;
+const confidenceSummary: ConfidenceSummary = confidenceEvaluator.summarize({
+  version: 1,
+  startedAt: "",
+  durationMs: 0,
+  errors: [],
+  cases: [],
+});
+void confidenceLabel;
+void confidenceSummary;
+// @ts-expect-error Positive category must belong to the supplied labels.
+classificationConfidence({ labels: ["yes", "no"], positive: "unknown" });
+confidenceEvaluator.evaluate(
+  // @ts-expect-error Probability must be numeric.
+  { expected: "yes", probability: "0.8" },
+  { signal: new AbortController().signal },
+);
+confidenceEvaluator.evaluate(
+  // @ts-expect-error Expected category must belong to the supplied labels.
+  { expected: "unknown", probability: 0.8 },
+  { signal: new AbortController().signal },
+);
