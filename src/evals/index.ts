@@ -177,3 +177,5 @@ export type {
   RetrievalSummary,
   RetrievalEvaluator,
 } from "./retrieval.js";
+
+export * from "./classification-confidence.js";

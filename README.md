@@ -82,23 +82,24 @@ Start with the first guide; the others explain one topic at a time.
 
 ## Implemented evaluators
 
-An **evaluator** is a reusable check. These 13 checks are implemented on `main`. Faithfulness and the full retrieval strategy are new and are not in the published `0.1.0` package yet. A **score** is a number describing the result; many scores here use `0` to `1`, where `1` means 100%.
+An **evaluator** is a reusable check. These 14 checks are implemented in this source tree. Faithfulness, retrieval and classification confidence are new and are not in the published `0.1.0` package yet. A **score** is a number describing the result; many scores here use `0` to `1`, where `1` means 100%.
 
-| Evaluator          | What it checks                                                                                               |
-| ------------------ | ------------------------------------------------------------------------------------------------------------ |
-| `exactMatch`       | Does the result exactly match the expected value, including nested objects?                                  |
-| `faithfulness`     | Are the answer's claims supported by the sources? Uses your judging function; [guide](docs/faithfulness.md). |
-| `containsFacts`    | Does the answer contain the required pieces of text? This checks wording, not meaning.                       |
-| `classification`   | Did the application choose the right category, such as `answer` or `abstain`?                                |
-| `retrieval`        | Evaluate a whole search ranking with multiple metrics and its own report; [guide](docs/retrieval.md).        |
-| `precisionAtK`     | Of the first K search results, how many are useful? K is a number you choose.                                |
-| `recallAtK`        | Of all the useful items we expected, how many appear in the first K results?                                 |
-| `reciprocalRank`   | How close to the top is the first useful search result?                                                      |
-| `ndcg`             | Are useful search results near the top of the list?                                                          |
-| `schema`           | Does the result have the expected structure, such as a required text field?                                  |
-| `citationValidity` | Are all cited source IDs on an allowed list? This does not check whether sources support the answer.         |
-| `rubric`           | Apply your own judging rules and return a score from 0 to 1.                                                 |
-| `pairwise`         | Ask your own judging function to choose answer A, answer B, or a tie.                                        |
+| Evaluator                  | What it checks                                                                                               |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `exactMatch`               | Does the result exactly match the expected value, including nested objects?                                  |
+| `faithfulness`             | Are the answer's claims supported by the sources? Uses your judging function; [guide](docs/faithfulness.md). |
+| `containsFacts`            | Does the answer contain the required pieces of text? This checks wording, not meaning.                       |
+| `classification`           | Did the application choose the right category, such as `answer` or `abstain`?                                |
+| `classificationConfidence` | Check binary probabilities, calibration and threshold tradeoffs.                                             |
+| `retrieval`                | Evaluate a whole search ranking with multiple metrics and its own report; [guide](docs/retrieval.md).        |
+| `precisionAtK`             | Of the first K search results, how many are useful? K is a number you choose.                                |
+| `recallAtK`                | Of all the useful items we expected, how many appear in the first K results?                                 |
+| `reciprocalRank`           | How close to the top is the first useful search result?                                                      |
+| `ndcg`                     | Are useful search results near the top of the list?                                                          |
+| `schema`                   | Does the result have the expected structure, such as a required text field?                                  |
+| `citationValidity`         | Are all cited source IDs on an allowed list? This does not check whether sources support the answer.         |
+| `rubric`                   | Apply your own judging rules and return a score from 0 to 1.                                                 |
+| `pairwise`                 | Ask your own judging function to choose answer A, answer B, or a tie.                                        |
 
 `rubric` and `pairwise` do not call a model automatically. You provide the function that makes the judgement. For inputs and examples, see the [API reference](docs/api-reference.md#built-in-evaluators).
 
@@ -116,32 +117,34 @@ Open the printed address, normally [http://127.0.0.1:4173/](http://127.0.0.1:417
 
 The HTML report lets you search cases, filter failures, and inspect each recorded result. The classification report also lets you click a cell in its table to see the cases behind that count.
 
+See [Checking confidence and choosing a cutoff](docs/classification-confidence.md) for binary probability scores, ROC/precision–recall curves and calibration reports (unreleased).
+
 ## Evaluator roadmap
 
-The 13 evaluators above are implemented on `main`; faithfulness and the full retrieval strategy will be included in the next package release. The additions below are ideas for future work, not available functions or promised release dates. You can already write your own checks with `defineEvaluator`, or supply a judging function to `rubric` and `pairwise`.
+The 14 evaluators above are implemented in this source tree; faithfulness, retrieval and classification confidence will be included in the next package release. The additions below are ideas for future work, not available functions or promised release dates. You can already write your own checks with `defineEvaluator`, or supply a judging function to `rubric` and `pairwise`.
 
 The plan is to keep the same test-writing style for every evaluator. Each kind of check will have a suitable report: for example, a table of wrong categories or a chart of response times.
 
-| Area                             | What we want to check                                                                                                                                                                        |
-| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Answer quality                   | Is the answer correct, relevant, complete, and following instructions? Does it mean the same thing as a reference answer?                                                                    |
-| Answers based on documents (RAG) | Faithfulness is implemented. Planned additions check whether the search found enough useful information.                                                                                     |
-| Citations                        | Are sources included, and do the cited passages actually support the claims?                                                                                                                 |
-| More category checks             | Can we check several categories per item, a list of best guesses, and whether confidence scores are trustworthy? This includes top-k accuracy, calibration, and ROC/precision-recall charts. |
-| Better search checks             | How often is useful information found, and how high does it appear? Average precision/MAP and hit rate are implemented in the retrieval strategy. Graded NDCG is planned.                    |
-| Extracting fields                | Did the system correctly extract names, dates, amounts, and required fields?                                                                                                                 |
-| Generated text                   | How closely does text match a reference? This includes word-overlap scores (ROUGE/BLEU), edit distance, and meaning-based similarity.                                                        |
-| Number predictions               | How far is a predicted number from the correct number? This includes absolute error, MAE, MSE, RMSE, and allowed-error checks.                                                               |
-| Safety                           | Does the system produce harmful content, reveal private data, follow malicious instructions, or refuse the wrong requests?                                                                   |
-| Fairness                         | Do different groups receive different outcomes or error rates?                                                                                                                               |
-| Agents and tools                 | Did the system choose the right tool, send the right arguments, follow the required steps, and finish the task?                                                                              |
-| Conversations                    | Does it remember earlier messages, stay consistent, and finish a task across several turns?                                                                                                  |
-| Difficult inputs                 | Does it still work with reworded questions, typos, noise, or deliberately tricky inputs?                                                                                                     |
-| Reliability                      | Does it behave consistently across repeated runs, and decline to answer when it should?                                                                                                      |
-| Speed and cost                   | How long does it take, how much does it cost, and how many model tokens or tool calls does it use?                                                                                           |
-| Generated code                   | Does the code compile, run, and pass its tests?                                                                                                                                              |
-| Images and audio                 | Does it read text in images correctly, answer image questions, and transcribe speech accurately?                                                                                             |
-| Human review                     | Can people score answers, choose their preferred response, and compare agreement between reviewers?                                                                                          |
+| Area                             | What we want to check                                                                                                                                                                                                                                                                                          |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Answer quality                   | Is the answer correct, relevant, complete, and following instructions? Does it mean the same thing as a reference answer?                                                                                                                                                                                      |
+| Answers based on documents (RAG) | Faithfulness is implemented. Planned additions check whether the search found enough useful information.                                                                                                                                                                                                       |
+| Citations                        | Are sources included, and do the cited passages actually support the claims?                                                                                                                                                                                                                                   |
+| More category checks             | Can we check several categories per item, a list of best guesses, and whether confidence scores are trustworthy? Binary calibration and ROC/precision–recall charts are implemented through [classification confidence](docs/classification-confidence.md). Top-k and multiclass probabilities remain planned. |
+| Better search checks             | How often is useful information found, and how high does it appear? Average precision/MAP and hit rate are implemented in the retrieval strategy. Graded NDCG is planned.                                                                                                                                      |
+| Extracting fields                | Did the system correctly extract names, dates, amounts, and required fields?                                                                                                                                                                                                                                   |
+| Generated text                   | How closely does text match a reference? This includes word-overlap scores (ROUGE/BLEU), edit distance, and meaning-based similarity.                                                                                                                                                                          |
+| Number predictions               | How far is a predicted number from the correct number? This includes absolute error, MAE, MSE, RMSE, and allowed-error checks.                                                                                                                                                                                 |
+| Safety                           | Does the system produce harmful content, reveal private data, follow malicious instructions, or refuse the wrong requests?                                                                                                                                                                                     |
+| Fairness                         | Do different groups receive different outcomes or error rates?                                                                                                                                                                                                                                                 |
+| Agents and tools                 | Did the system choose the right tool, send the right arguments, follow the required steps, and finish the task?                                                                                                                                                                                                |
+| Conversations                    | Does it remember earlier messages, stay consistent, and finish a task across several turns?                                                                                                                                                                                                                    |
+| Difficult inputs                 | Does it still work with reworded questions, typos, noise, or deliberately tricky inputs?                                                                                                                                                                                                                       |
+| Reliability                      | Does it behave consistently across repeated runs, and decline to answer when it should?                                                                                                                                                                                                                        |
+| Speed and cost                   | How long does it take, how much does it cost, and how many model tokens or tool calls does it use?                                                                                                                                                                                                             |
+| Generated code                   | Does the code compile, run, and pass its tests?                                                                                                                                                                                                                                                                |
+| Images and audio                 | Does it read text in images correctly, answer image questions, and transcribe speech accurately?                                                                                                                                                                                                               |
+| Human review                     | Can people score answers, choose their preferred response, and compare agreement between reviewers?                                                                                                                                                                                                            |
 
 For document-based assistants, the suggested next steps are checking answer correctness, support from documents and citations, whether enough evidence was found, and response time/cost. Checks that use an AI judge will need a judge supplied or configured by the application.
 

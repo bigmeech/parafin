@@ -26,7 +26,7 @@ const report = (evaluations) => ({
 });
 
 test("built-ins have distinct reporter identities and share one runner", async () => {
-  assert.equal(new Set(defaultEvaluatorReporters.map((r) => r.id)).size, 13);
+  assert.equal(new Set(defaultEvaluatorReporters.map((r) => r.id)).size, 14);
   resetRegistry();
   it("mixed", async ({ evaluate }) => {
     await evaluate(exactMatch(), { actual: 1, expected: 1 });

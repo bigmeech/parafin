@@ -228,3 +228,9 @@ parafin --help
 Explicit files accept `.ts`, `.mts`, `.js`, and `.mjs`. Glob support includes `**`, `*`, and `?`; quote patterns to let Parafin expand them. Files are sorted before import. CLI overrides are applied over configuration values.
 
 `run` exits with code 1 for failed/error cases or run-level errors, including no matched tests. Native TypeScript loading strips types; it does not type-check. Use your project's TypeScript checker separately. There is no parallelism flag, watch mode or combined run-and-serve command.
+
+## Classification confidence
+
+`classificationConfidence({ labels, positive, name?, threshold?, bins? })` evaluates binary positive-class probabilities through the shared runner. Inputs are `{ expected, probability }`; results include predicted category, correctness, Brier score and log loss. `summarize(report)` adds ROC AUC, average precision, calibration and threshold tables.
+
+See the [complete API and calculation conventions](classification-confidence.md#api-reference). The reporter is `classificationConfidenceReporter` with ID `classification-confidence`. This feature is unreleased.
